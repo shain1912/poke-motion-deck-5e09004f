@@ -2,3 +2,6 @@ Thumbs.db
 .DS_Store
 node_modules/
 *.log
+tools/
+relay/node_modules/
+relay/package-lock.json

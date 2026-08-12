@@ -857,7 +857,8 @@
 
   function confetti() {
     var layer = $('#confetti');
-    var cols = ['#ffcb05', '#ee1515', '#35d2c4', '#8b5cf6', '#4ade80', '#ff8fb1'];
+    // 흰 모달 위에서 터지므로 파스텔 대신 한 단계 진한 채도를 쓴다
+    var cols = ['#f0a500', '#ee1515', '#17a99c', '#8b5cf6', '#22a95a', '#ff5f8f'];
     var N = COMPACT ? 34 : 54;
     var pieces = [], R = [];
     layer.innerHTML = '';

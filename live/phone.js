@@ -58,6 +58,7 @@
     peer: null,
     conn: null,
     call: null,
+    ws: null,          /* WS 중계 핸들 (WebRTC 대신 쓰는 경로) */
     pcWatched: false,
     rafId: 0,
     tickId: 0,
@@ -431,7 +432,12 @@
     watchCall(call, 0);
   }
 
+  /* 전송 경로 선택: 중계 서버 주소를 알면 WS, 아니면 기존 WebRTC */
   function connect() {
+    if (useWS()) connectWS(); else connectPeer();
+  }
+
+  function connectPeer() {
     if (!window.Peer) {
       console.error('[phone] PeerJS 로드 실패 (../assets/vendor/peerjs.min.js)');
       setStatus('is-err', '중계 불가');
@@ -521,6 +527,7 @@
 
   function stopAll() {
     cleanupPeer();
+    cleanupWS();
     stopPattern();
     stopStream();
     S.live = false;
@@ -578,9 +585,70 @@
   }
 
   function sendNav(dir) {
+    if (S.ws) { S.ws.send({ type: 'nav', dir: dir }); return; }
     if (S.conn && S.conn.open) {
       try { S.conn.send({ type: 'nav', dir: dir }); } catch (e) { console.warn('[phone] nav 전송 실패', e); }
     }
+  }
+
+  /* ======================================================================
+     WS 중계 송출 (WebRTC 가 막힌 망용)
+     ---------------------------------------------------------------------
+     카메라 프레임을 JPEG 로 인코딩해 WSS 로 올린다. HTTPS 와 같은 TCP/443
+     이라 UDP 를 막는 방화벽·VPN 뒤에서도 그대로 통과한다.
+     ====================================================================== */
+
+  function useWS() {
+    return !!(window.RelayWS && RelayWS.available());
+  }
+
+  function cleanupWS() {
+    if (S.ws) { try { S.ws.close(); } catch (e) {} S.ws = null; }
+  }
+
+  function connectWS() {
+    cleanupPeer();
+    cleanupWS();
+    S.live = false;
+    setStatus('is-wait', '연결 중');
+    say('중계 서버에 접속하는 중입니다…');
+
+    S.ws = RelayWS.sender({
+      room: S.code,
+      video: el.preview,
+      fps: 14,
+      maxWidth: 640,
+      quality: 0.5,
+      onOpen: function () {
+        setNavEnabled(true);
+        enable(el.retry, true);
+        say('슬라이드가 방에 들어오면 자동으로 송출을 시작합니다.');
+      },
+      onPeer: function (present) {
+        if (present) {
+          S.live = true;
+          setStatus('is-live', '송출 중');
+          say('슬라이드와 연결되었습니다.');
+        } else {
+          S.live = false;
+          setStatus('is-wait', '슬라이드 대기');
+          say('슬라이드 쪽 13번 화면을 열어 두세요. 코드는 <b>' + S.code + '</b> 입니다.');
+          if (el.slide) el.slide.textContent = '— / — · 연결 대기';
+        }
+      },
+      onMessage: onData,
+      onClose: function () {
+        S.live = false;
+        setNavEnabled(false);
+        setStatus('is-wait', '재연결 중');
+      },
+      onError: function (m) {
+        setStatus('is-err', '중계 불가');
+        say('중계 서버에 접속하지 못했습니다. ' + (m || ''), true);
+      }
+    });
+
+    if (!S.ws) { connectPeer(); return; }
   }
 
   /* --- 화면 꺼짐 방지 ---------------------------------------------------- */

@@ -97,7 +97,15 @@ window.Live = (function () {
     }
     var dir = href.replace(/[^\/]*$/, '');
     if (!dir) dir = './';
-    return dir + 'live/#' + c;
+    /* 중계 주소를 따로 지정해 쓰는 중이라면(덱은 Pages, 중계는 터널) 폰도 같은
+       중계를 봐야 한다. 오리진이 다를 때만 파라미터로 넘긴다. */
+    var q = '';
+    if (window.RelayWS && RelayWS.available()) {
+      var r = RelayWS.url();
+      var sameHost = r.indexOf('://' + location.host + '/') > 0;
+      if (!sameHost) q = '?relay=' + encodeURIComponent(r);
+    }
+    return dir + 'live/' + q + '#' + c;
   }
 
   function paintCode(c) {
@@ -144,7 +152,9 @@ window.Live = (function () {
       try { video.srcObject = null; } catch (e) { /* noop */ }
       video.classList.add('is-hidden');
     }
+    if (wsCanvas) wsCanvas.classList.add('is-hidden');
     if (empty) empty.classList.remove('is-hidden');
+    mediaLive = false;
     setStatus('is-wait', label || '대기 중');
     stopStats();
     resetMetrics();
@@ -201,8 +211,10 @@ window.Live = (function () {
   }
 
   function applyMirror() {
+    var t = mirrored ? 'scaleX(-1)' : '';
     var video = $('#relay-video');
-    if (video) video.style.transform = mirrored ? 'scaleX(-1)' : '';
+    if (video) video.style.transform = t;
+    if (wsCanvas) wsCanvas.style.transform = t;
   }
 
   /* --- 메트릭 (1초 주기) ------------------------------------------------ */
@@ -281,6 +293,7 @@ window.Live = (function () {
     for (var i = 0; i < conns.length; i++) {
       if (conns[i] && conns[i].open) sendTo(conns[i], obj);
     }
+    if (wsRelay) wsRelay.send(obj);
   }
 
   function dropConn(conn) {
@@ -473,12 +486,15 @@ window.Live = (function () {
   function newCode() {
     idRetry = 0;
     teardownPeer();
+    teardownWS();
     code = makeCode();
     paintCode(code);
     paintQR(code);
     showWaiting('대기 중');
     setHint(defaultHint());
-    startPeer();
+    var badge = $('#relay-transport');
+    if (badge) badge.textContent = useWS() ? 'WSS 중계' : 'WebRTC P2P';
+    if (useWS()) startWS(); else startPeer();
     return code;
   }
 
@@ -529,6 +545,110 @@ window.Live = (function () {
     });
   }
 
+  /* ======================================================================
+     WS 중계 경로 (WebRTC 가 막힌 망용)
+     ---------------------------------------------------------------------
+     폰이 JPEG 프레임을 WSS 로 올리면 서버가 그대로 넘겨준다.
+     <video> 대신 <canvas> 에 그리므로 캔버스를 필요할 때 만들어 끼운다.
+     ====================================================================== */
+
+  var wsRelay = null;
+  var wsCanvas = null;
+
+  function ensureCanvas() {
+    if (wsCanvas) return wsCanvas;
+    var wrap = $('#relay-wrap');
+    if (!wrap) return null;
+    wsCanvas = document.createElement('canvas');
+    wsCanvas.id = 'relay-canvas';
+    wsCanvas.width = 16; wsCanvas.height = 9;
+    wsCanvas.className = 'is-hidden';
+    /* video 와 같은 자리·같은 규칙으로 놓는다 */
+    wsCanvas.style.width = '100%';
+    wsCanvas.style.height = '100%';
+    wsCanvas.style.objectFit = 'contain';
+    wsCanvas.style.background = '#000';
+    wrap.insertBefore(wsCanvas, wrap.firstChild);
+    return wsCanvas;
+  }
+
+  function teardownWS() {
+    if (wsRelay) { try { wsRelay.close(); } catch (e) {} wsRelay = null; }
+    if (wsCanvas) wsCanvas.classList.add('is-hidden');
+  }
+
+  function startWS() {
+    teardownPeer();
+    var cv = ensureCanvas();
+    if (!cv) return;
+
+    setStatus('is-wait', '대기 중');
+    setMetric('#m-mode', 'WS');
+
+    wsRelay = RelayWS.viewer({
+      room: code,
+      canvas: cv,
+      onOpen: function () {
+        setHint(defaultHint());
+      },
+      onPeer: function (present) {
+        if (!present) {
+          mediaLive = false;
+          cv.classList.add('is-hidden');
+          var empty = $('#relay-empty');
+          if (empty) empty.classList.remove('is-hidden');
+          setStatus('is-wait', '대기 중');
+          resetMetrics();
+          setMetric('#m-mode', 'WS');
+        } else {
+          setStatus('is-wait', '연결 중');
+          setHint('폰이 붙었습니다. 첫 프레임을 기다리는 중…');
+        }
+      },
+      onFirstFrame: function () {
+        var empty = $('#relay-empty');
+        if (empty) empty.classList.add('is-hidden');
+        cv.classList.remove('is-hidden');
+        applyMirror();
+        mediaLive = true;
+        setStatus('is-live', 'LIVE');
+        setHint(defaultHint());
+      },
+      onStats: function (s) {
+        if (s.w > 16) setMetric('#m-res', s.w + '×' + s.h);
+        setMetric('#m-fps', String(s.fps));
+        if (s.rtt !== null && s.rtt !== undefined) setMetric('#m-rtt', s.rtt + 'ms');
+        setMetric('#m-mode', 'WS');
+      },
+      onMessage: function (msg) {
+        /* 폰 리모컨 — WebRTC 데이터채널과 같은 규약 */
+        if (!deck) return;
+        if (msg.type === 'nav') {
+          if (msg.dir === 'next') deck.next();
+          else if (msg.dir === 'prev') deck.prev();
+        } else if (msg.type === 'goto' && typeof msg.index === 'number') {
+          deck.goTo(msg.index);
+        }
+      },
+      onClose: function () {
+        mediaLive = false;
+        setStatus('is-wait', '재연결 중');
+      },
+      onError: function (m) {
+        setHint('중계 서버에 연결하지 못했습니다. ' + (m || ''));
+      }
+    });
+
+    if (!wsRelay) { startPeer(); return; }
+
+    /* 현재 슬라이드 위치를 폰에 계속 알려 준다 */
+    if (lastState) wsRelay.send(lastState);
+  }
+
+  function useWS() {
+    return !!(window.RelayWS && RelayWS.available());
+  }
+
   /* --- 진입점 ----------------------------------------------------------- */
 
   function init(deckAPI) {
@@ -550,9 +670,13 @@ window.Live = (function () {
     paintQR(code);
     showWaiting('대기 중');
     setHint(defaultHint());
-    startPeer();
+    var badge = $('#relay-transport');
+    if (badge) badge.textContent = useWS() ? 'WSS 중계' : 'WebRTC P2P';
+    if (useWS()) startWS(); else startPeer();
 
-    console.log('%c[live] room ' + code + ' → ' + phoneURL(code), 'color:#35d2c4;font-weight:700');
+    console.log('%c[live] room ' + code + ' → ' + phoneURL(code) +
+      '  (' + (useWS() ? 'WS ' + RelayWS.url() : 'WebRTC') + ')',
+      'color:#35d2c4;font-weight:700');
   }
 
   /* --- 공개 API (deck.js 가 부르는 이름 — 바꾸지 말 것) ------------------ */
@@ -562,6 +686,8 @@ window.Live = (function () {
     newCode: newCode,
     code: function () { return code; },
     url: function () { return phoneURL(code); },
-    isLive: function () { return !!activeCall; }
+    isLive: function () { return mediaLive || !!activeCall; },
+    transport: function () { return useWS() ? 'ws' : 'webrtc'; },
+    relayUrl: function () { return window.RelayWS ? RelayWS.url() : ''; }
   };
 })();

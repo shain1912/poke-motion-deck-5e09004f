@@ -527,7 +527,7 @@ Flip.<span class="fn">from</span>(state, {
              data-notes="핵심: <b>영상은 서버를 거치지 않습니다.</b> 시그널링(전화 연결) 때만 공용 서버를 쓰고, 붙고 나면 폰↔노트북 P2P 직결입니다. 그래서 정적 호스팅만으로 라이브 중계가 됩니다.">
       <div class="slide-head">
         <div class="kicker is-red">Part 4 · Architecture</div>
-        <h2 class="s-title">서버 <em>0대</em>로 폰 카메라를 슬라이드에 띄운다</h2>
+        <h2 class="s-title">서버 <em>0대</em>로 띄우고, 막히면 <em>1대</em>로 우회한다</h2>
       </div>
       <div class="slide-body">
         <div class="col grow">
@@ -542,16 +542,21 @@ Flip.<span class="fn">from</span>(state, {
             <ul class="blist" style="gap:12px;margin-top:10px">
               <li><span class="idx">01</span><span style="font-size:var(--t-md)">슬라이드가 방 코드를 만든다 <small><span class="mono">poke-XXXX</span> — QR로 표시</small></span></li>
               <li><span class="idx">02</span><span style="font-size:var(--t-md)">폰이 QR을 찍고 카메라를 연다 <small>HTTPS라서 권한 요청이 바로 뜬다</small></span></li>
-              <li><span class="idx">03</span><span style="font-size:var(--t-md)">시그널링 서버가 둘을 소개시킨다 <small>여기까지만 서버가 관여한다</small></span></li>
-              <li><span class="idx">04</span><span style="font-size:var(--t-md)">영상은 P2P 직결 <small>폰 LTE ↔ 노트북. 발표장 와이파이가 죽어도 산다</small></span></li>
+              <li><span class="idx">03</span><span style="font-size:var(--t-md)">영상은 P2P 직결 <small>서버를 안 거친다. 지연 최소, 대역폭 비용 0</small></span></li>
+              <li><span class="idx">04</span><span style="font-size:var(--t-md)">막히면 WSS 중계로 우회 <small>JPEG 프레임을 TCP 443으로. HTTPS가 되면 무조건 된다</small></span></li>
             </ul>
           </div>
           <div class="card grow" style="border-color:rgba(238,21,21,.35)">
-            <h4>⚡ 발표 리스크 대응</h4>
-            <ul class="check" style="margin-top:10px">
-              <li>폰은 <b>LTE/5G</b>로 — 행사장 와이파이를 신뢰하지 않는다</li>
-              <li>카메라 권한은 <b>발표 전에 미리</b> 허용해 둔다</li>
-              <li>연결 실패 시 <b>테스트 패턴 송출</b>로 자동 폴백 (데모가 멈추지 않는다)</li>
+            <h4>⚡ 실제로 겪은 일</h4>
+            <p style="font-size:var(--t-sm);line-height:1.6;margin-bottom:10px">
+              이 데모를 만들다 <b class="red">P2P가 아예 안 붙는</b> 노트북을 만났다. 원인을 재보니
+              STUN/TURN 조회가 전부 실패(<span class="mono">error 701</span>)하고 ICE 후보가
+              <b>mDNS host 하나뿐</b>이었다 — 보안 정책이 <b>non-proxied UDP</b>를 막고 있었다.
+            </p>
+            <ul class="check" style="margin-top:8px">
+              <li><b>추측하지 말고 재라</b> — ICE 후보를 찍어보면 3분 만에 갈린다</li>
+              <li>UDP가 막히면 TURN도 소용없다. <b>TCP/443으로 내려가야</b> 한다</li>
+              <li>그래서 경로를 <b>둘</b> 준비한다. 발표는 재시도를 기다려주지 않는다</li>
               <li>폰 화면의 <b>◀ ▶ 버튼</b>이 그대로 슬라이드 리모컨</li>
             </ul>
           </div>
@@ -607,7 +612,7 @@ Flip.<span class="fn">from</span>(state, {
 
         <div class="split-pane">
           <div class="pane-head">
-            <h4><span class="n">2</span> 스마트폰 실시간 중계 <span class="chip is-red">WebRTC</span></h4>
+            <h4><span class="n">2</span> 스마트폰 실시간 중계 <span class="chip is-red" id="relay-transport">연결 준비</span></h4>
             <div class="btnrow">
               <button class="btn is-ghost" id="relay-new" style="padding:6px 14px;font-size:12px">↻ 새 코드</button>
               <button class="btn is-ghost" id="relay-mirror" style="padding:6px 14px;font-size:12px">⇋ 좌우반전</button>
@@ -829,6 +834,7 @@ reduce.<span class="fn">addEventListener</span>(<span class="st">'change'</span>
 <script src="assets/vendor/MotionPathPlugin.min.js"></script>
 <script src="assets/vendor/anime.umd.min.js"></script>
 <script src="assets/vendor/peerjs.min.js"></script>
+<script src="assets/js/relay-ws.js"></script>
 <script src="assets/vendor/qrcode.min.js"></script>
 <script src="assets/js/goods.js"></script>
 <script src="assets/js/deck.js"></script>

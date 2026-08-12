@@ -70,6 +70,60 @@ python -m http.server 8000
 
 ---
 
+## 스마트폰 중계 — 두 가지 경로
+
+영상 경로를 **둘** 준비해 두었다. 상황에 따라 자동으로 갈린다.
+
+| | WebRTC P2P | WSS 중계 |
+|---|---|---|
+| 경로 | 폰 ↔ 노트북 직결 | 폰 → 중계 서버 → 노트북 |
+| 전송 | UDP (STUN/TURN 필요) | **TCP 443** (HTTPS와 같은 길) |
+| 지연 | 수십 ms | 100~200 ms |
+| 서버 | 0대 | 1대 (로컬 + 터널) |
+| 언제 | 기본값 | **UDP가 막힌 망** |
+
+`RelayWS`가 중계 주소를 찾으면 WSS를, 못 찾으면 WebRTC를 쓴다.
+13번 슬라이드 우측 상단 칩에 지금 어느 경로인지 표시된다.
+
+### UDP가 막힌 망에서 (권장 — 확실하게 되는 쪽)
+
+```
+relay\start.cmd
+```
+
+정적 서버 + WSS 중계 + 공개 HTTPS 터널이 한 번에 뜬다.
+출력된 `https://....trycloudflare.com` 주소로 **덱을 열고**, 13번 슬라이드의
+QR을 폰으로 찍으면 끝이다. 창은 발표 내내 켜 둔다.
+
+> 터널 주소는 실행할 때마다 바뀐다. 발표 직전에 한 번 켜고 그대로 두는 게 안전하다.
+> `--protocol http2` 를 쓰는 이유는 cloudflared의 기본 QUIC(UDP)도 같은 방화벽에
+> 막히기 때문이다.
+
+덱은 GitHub Pages에 두고 중계만 터널로 쓰고 싶다면 덱 URL에
+`?relay=wss://....trycloudflare.com/ws` 를 붙이면 된다. 폰에게도 자동으로 전달된다.
+
+### 내 진단 결과 (참고)
+
+이 노트북에서는 WebRTC가 붙지 않았다. 브라우저에서 ICE 후보를 찍어보니:
+
+- 후보가 **mDNS host 하나뿐**, `network-cost 999`
+- 모든 STUN/TURN이 **error 701 (STUN host lookup received error)** — 구글 STUN 포함
+- 같은 호스트로 HTTPS는 정상
+
+→ 보안 정책/VPN이 **non-proxied UDP**를 차단하는 전형적 증상. 이 경우 TURN을
+추가해도 소용없다(TURN 서버에 UDP로 붙는 것부터 막힌다). WSS 중계가 정답이다.
+
+같은 증상인지 확인하려면 브라우저 콘솔에서:
+
+```js
+const pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+pc.onicecandidate = e => e.candidate && console.log(e.candidate.candidate);
+pc.onicecandidateerror = e => console.warn(e.errorCode, e.errorText);
+pc.createDataChannel('x'); pc.createOffer().then(o => pc.setLocalDescription(o));
+```
+
+`typ srflx` 후보가 하나도 안 나오면 UDP가 막힌 것이다.
+
 ## 스마트폰 중계 사용법
 
 1. 덱 **13번 슬라이드**로 이동 → 오른쪽에 QR과 4자리 방 코드가 뜬다.

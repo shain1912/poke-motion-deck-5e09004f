@@ -15,6 +15,13 @@ window.SlideFX = (function () {
   const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const kill = [];   // 슬라이드 이탈 시 정리할 것들
 
+  /* 색은 tokens.css 가 진실이다. GSAP 은 var() 를 트윈하지 못하므로
+     "트윈에 쓸 값"만 런타임에 토큰에서 읽어온다 (테마를 바꿔도 따라온다). */
+  function token(name, fallback) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
   /* ======================================================================
      01 · 커버
      ====================================================================== */
@@ -70,6 +77,9 @@ window.SlideFX = (function () {
      ====================================================================== */
   function animeFX() {
     const ROWS = 5;
+    /* 셀 색: 골드 → 브릭. 밝은 무대 위라서 명도를 40%대로 내려야 형태가 남는다
+       (다크 시절의 L 52~60% 는 크림 배경에서 그냥 사라진다). */
+    const cellColor = t => 'hsl(' + (46 - t * 34) + ' 90% ' + (40 - t * 6) + '%)';
     let cols = 11, delay = 55, scaleFrom = 0, rotFrom = 0, from = 'center';
     let anim = null, grid = null;
 
@@ -82,7 +92,7 @@ window.SlideFX = (function () {
         c.className = 'cell';
         // 그리드 위치에 따라 색을 살짝 굴린다 — 스태거 방향이 눈에 더 잘 띈다
         const t = i / (cols * ROWS);
-        c.style.background = 'hsl(' + (46 - t * 34) + ' 100% ' + (52 + t * 8) + '%)';
+        c.style.background = cellColor(t);
         grid.appendChild(c);
       }
     }
@@ -112,7 +122,7 @@ window.SlideFX = (function () {
       gsap.set(cells, { clearProps: 'all' });
       cells.forEach(function (c, i) {
         const t = i / cells.length;
-        c.style.background = 'hsl(' + (46 - t * 34) + ' 100% ' + (52 + t * 8) + '%)';
+        c.style.background = cellColor(t);
       });
 
       if (D.isReduced()) { code(); return; }
@@ -230,7 +240,7 @@ window.SlideFX = (function () {
       tl = gsap.timeline({ paused: true, defaults: { duration: .6, ease: current } });
       tl.to('#gsap-box',  { x: 420, rotate: 180, borderRadius: '50%' })
         .to('#gsap-ball', { x: 520, ease: 'bounce.out', duration: .9 }, '<0.1')
-        .to('#gsap-bar',  { scaleX: 11, transformOrigin: 'left center', backgroundColor: '#35d2c4' }, '<')
+        .to('#gsap-bar',  { scaleX: 11, transformOrigin: 'left center', backgroundColor: token('--c-aqua-ink', '#0d7a70') }, '<')
         .to('#gsap-txt',  { text: 'SCRUBBABLE', duration: .7, ease: 'none' }, '-=0.35')
         .to('#gsap-box',  { x: 200, y: 120, rotate: 0, borderRadius: '14px', duration: .7 })
         .to('#gsap-ball', { y: 60, scale: 1.6, duration: .5 }, '<');
@@ -330,10 +340,11 @@ window.SlideFX = (function () {
         // 생성된 제품 시트를 스프라이트로 쓰되, 로드 실패 시 SVG로 폴백한다
         d.innerHTML = '<div class="g-sprite" data-sheet="' + it.sheet + '" data-cell="' + it.cell +
           '" role="img" aria-label="' + it.name + '"></div>' +
+          // 제품컷이 크림 배경이라 검은 베일 대신 흰 베일 + 잉크 글자로 뒤집는다
           '<div class="fi-meta" style="position:absolute;left:0;right:0;bottom:0;padding:14px 16px;' +
-          'background:linear-gradient(transparent,rgba(5,7,12,.92));opacity:0;transform:translateY(8px)">' +
-          '<div style="font:700 var(--t-md)/1.3 var(--font-sans)">' + it.name + '</div>' +
-          '<div style="font:600 var(--t-sm)/1.6 var(--font-mono);color:var(--c-volt)">₩' + it.price + '</div></div>';
+          'background:linear-gradient(transparent,rgba(255,252,245,.96));opacity:0;transform:translateY(8px)">' +
+          '<div style="font:700 var(--t-md)/1.3 var(--font-sans);color:var(--text)">' + it.name + '</div>' +
+          '<div style="font:600 var(--t-sm)/1.6 var(--font-mono);color:var(--c-volt-ink)">₩' + it.price + '</div></div>';
         d.addEventListener('click', function () { toggle(d); });
         grid.appendChild(d);
       });
@@ -439,7 +450,7 @@ window.SlideFX = (function () {
           '<path id="mn-curve" class="mn-curve" d="' + plot(3) + '"/>' +
           '<circle id="mn-dot" class="mn-dot" cx="' + X(1) + '" cy="' + Y(1) + '" r="8" opacity="0"/>' +
           '<text id="mn-tex" class="mn-tex" x="' + (OX + 40) + '" y="70"></text>' +
-          '<text id="mn-note" class="mn-label" x="' + (OX + 40) + '" y="104" font-size="16" opacity="0" fill="#8792a5"></text>' +
+          '<text id="mn-note" class="mn-label" x="' + (OX + 40) + '" y="104" font-size="16" opacity="0"></text>' +
         '</svg>';
     }
 
@@ -469,7 +480,7 @@ window.SlideFX = (function () {
       expo.v = 3;
       gsap.set('#mn-dot', { opacity: 0 });
       gsap.set(area, { opacity: 0, attr: { d: areaPath(3) } });
-      gsap.set(curve, { attr: { d: plot(3) }, stroke: '#35d2c4' });
+      gsap.set(curve, { attr: { d: plot(3) }, stroke: token('--c-aqua-ink', '#0d7a70') });
       $('#mn-tex').textContent = '';
       $('#mn-note').textContent = '';
 
@@ -495,7 +506,7 @@ window.SlideFX = (function () {
             area.setAttribute('d', areaPath(expo.v));
           }
         })
-        .to(curve, { stroke: '#ffcb05', duration: 1.6 }, '<')
+        .to(curve, { stroke: token('--c-volt-ink', '#8a6100'), duration: 1.6 }, '<')
         .add(writeText($('#mn-tex'), 'f(t) = t⁰·⁴', .5), '<0.6')
         .add(function () { $('#mn-note').textContent = '완료 — manim 이라면 여기서 mp4 로 렌더링된다'; });
 
@@ -521,11 +532,13 @@ window.SlideFX = (function () {
      08 · 디자인 토큰 — 팔레트 / 타입 스케일 / 스페이싱
      ====================================================================== */
   function tokensFX() {
+    /* 이 견본은 tokens.css 의 실제 값을 보여주는 자리다 — 값이 어긋나면 거짓말이 된다.
+       라이트 팔레트 기준으로 갱신했다. */
     const COLORS = [
       ['volt', '#ffcb05'], ['ball', '#ee1515'], ['deep', '#3b4cca'],
       ['aqua', '#35d2c4'], ['grape', '#8b5cf6'], ['leaf', '#4ade80'],
-      ['n-050', '#0b0d14'], ['n-150', '#171b28'], ['n-300', '#2c3345'],
-      ['n-500', '#5c6779'], ['n-700', '#b3bccc'], ['n-900', '#f5f7fb']
+      ['n-050', '#f7f4ec'], ['n-150', '#f7f3ea'], ['n-300', '#e3ddcd'],
+      ['n-500', '#857f70'], ['n-700', '#454138'], ['n-900', '#1b1a18']
     ];
     const TYPE = [
       ['7xl', 95], ['5xl', 61], ['3xl', 39], ['xl', 25], ['md', 16], ['sm', 14]
@@ -655,7 +668,7 @@ window.SlideFX = (function () {
       $('#chrome-flow').innerHTML =
         '<svg viewBox="0 0 900 540">' + edges + nodes +
         '<circle class="fpacket" id="cpk" r="8" opacity="0"/>' +
-        '<text x="450" y="490" text-anchor="middle" fill="#8792a5" font-size="17">' +
+        '<text class="fcap" x="450" y="490" text-anchor="middle" font-size="17">' +
         '실패하면 그 자리에서 스크린샷 + 콘솔 로그가 함께 남는다</text></svg>';
     }
 
@@ -694,11 +707,11 @@ window.SlideFX = (function () {
           '<rect x="320" y="20" width="260" height="88" rx="16"/>' +
           '<text x="450" y="58" font-size="21">GitHub Pages</text>' +
           '<text class="sub" x="450" y="86" font-size="15">정적 파일 (HTML/JS) 배포</text></g>' +
-        // 시그널링
+        // 중계 서버 (WS 폴백 경로)
         '<g class="fnode" opacity="0" data-n>' +
           '<rect x="320" y="205" width="260" height="88" rx="16"/>' +
-          '<text x="450" y="243" font-size="21">시그널링 서버</text>' +
-          '<text class="sub" x="450" y="271" font-size="15">서로를 소개시켜 줄 때만</text></g>' +
+          '<text x="450" y="243" font-size="21">중계 서버 (WSS)</text>' +
+          '<text class="sub" x="450" y="271" font-size="15">UDP 가 막혔을 때의 우회로</text></g>' +
         // 폰
         '<g class="fnode is-live" opacity="0" data-n>' +
           '<rect x="30" y="390" width="270" height="98" rx="16"/>' +
@@ -717,8 +730,8 @@ window.SlideFX = (function () {
         '<path class="fedge" id="ae3" d="M580 250 C670 250 730 320 740 390"/>' +
         // P2P
         '<path class="fedge is-hot" id="ae4" d="M300 440 H600" stroke-dasharray="0" stroke-width="4"/>' +
-        '<text x="450" y="424" text-anchor="middle" fill="#ffcb05" font-size="19" font-weight="700">영상 · P2P 직결</text>' +
-        '<text x="450" y="472" text-anchor="middle" fill="#8792a5" font-size="15">서버를 거치지 않는다 → 지연 최소, 대역폭 비용 0</text>' +
+        '<text class="fhot" x="450" y="424" text-anchor="middle" font-size="19" font-weight="700">① 영상 · P2P 직결</text>' +
+        '<text class="fcap" x="450" y="472" text-anchor="middle" font-size="15">막히면 ② 위쪽 중계 서버로 우회 (JPEG over WSS · TCP 443)</text>' +
         '<circle class="fpacket" id="apk" r="9" opacity="0"/>' +
         '<circle class="fpacket is-aqua" id="apk2" r="6" opacity="0"/>' +
         '</svg>';
@@ -778,8 +791,8 @@ window.SlideFX = (function () {
              '<rect x="' + x + '" y="' + y + '" width="245" height="104" rx="16"/>' +
              '<text x="' + (x + 122) + '" y="' + (y + 48) + '" font-size="21">' + s[0] + '</text>' +
              '<text class="sub" x="' + (x + 122) + '" y="' + (y + 78) + '" font-size="15">' + s[1] + '</text>' +
-             '<circle cx="' + (x + 24) + '" cy="' + (y + 20) + '" r="15" fill="#ffcb05"/>' +
-             '<text x="' + (x + 24) + '" y="' + (y + 26) + '" fill="#241d00" font-size="15" font-weight="800">' + (i + 1) + '</text>' +
+             '<circle class="fbadge" cx="' + (x + 24) + '" cy="' + (y + 20) + '" r="15"/>' +
+             '<text class="fbadge-n" x="' + (x + 24) + '" y="' + (y + 26) + '" font-size="15" font-weight="800">' + (i + 1) + '</text>' +
              '</g>';
       });
       const edges = [
@@ -790,7 +803,7 @@ window.SlideFX = (function () {
       $('#work-flow').innerHTML = '<svg viewBox="0 0 900 500">' +
         edges.map(function (d, i) { return '<path class="fedge" id="we' + i + '" d="' + d + '" opacity="0"/>'; }).join('') +
         g +
-        '<text x="450" y="470" text-anchor="middle" fill="#8792a5" font-size="17">' +
+        '<text class="fcap" x="450" y="470" text-anchor="middle" font-size="17">' +
         '시간의 70%는 1~3단계. 모션은 마지막에 얹는 10%다.</text></svg>';
     }
 
@@ -901,7 +914,7 @@ window.SlideFX = (function () {
           try {
             new QRCode($('#outro-qr'), {
               text: base, width: 186, height: 186,
-              colorDark: '#0b0d14', colorLight: '#ffffff',
+              colorDark: '#1b1a18', colorLight: '#ffffff',
               correctLevel: QRCode.CorrectLevel.M
             });
           } catch (e) { console.warn('[deck] QR 생성 실패', e); }
