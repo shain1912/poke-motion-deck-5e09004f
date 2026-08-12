@@ -244,6 +244,16 @@ Flip.from(state, { duration: .62 });        // 3. 사이를 이어달라고 한�
 
 ---
 
+## 배포 주소
+
+- 덱 — https://shain1912.github.io/poke-motion-deck-5e09004f/
+- 굿즈샵 — https://shain1912.github.io/poke-motion-deck-5e09004f/shop/
+- 폰 송출 — https://shain1912.github.io/poke-motion-deck-5e09004f/live/
+
+특정 장으로 바로 가려면 `#/13` 처럼 붙이면 된다.
+
+---
+
 ## 발표 전 체크리스트
 
 - [ ] 폰을 **LTE/5G**로 전환 (행사장 와이파이 사용 금지)

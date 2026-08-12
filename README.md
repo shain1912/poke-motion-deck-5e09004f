@@ -5,6 +5,16 @@ anime.js · GSAP · manim · 디자인 토큰 · Claude in Chrome 을 다루는 
 
 > 슬라이드별 상세 개요와 시연 대본은 [`docs/OUTLINE.md`](docs/OUTLINE.md) 참고.
 
+## 배포 주소
+
+| | URL |
+|---|---|
+| 덱 | https://shain1912.github.io/poke-motion-deck-5e09004f/ |
+| 굿즈샵 | https://shain1912.github.io/poke-motion-deck-5e09004f/shop/ |
+| 폰 송출 | https://shain1912.github.io/poke-motion-deck-5e09004f/live/ |
+
+검색엔진에는 노출되지 않는다(`robots.txt` + `noindex`). 발표가 끝나면 저장소를 지우면 된다.
+
 ---
 
 ## 구성
