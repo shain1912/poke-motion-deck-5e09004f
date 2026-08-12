@@ -584,11 +584,11 @@ window.SlideFX = (function () {
     function build() {
       if (built) return; built = true;
       $('#ab-host').innerHTML = ROWS.map(function (r, i) {
-        return '<div style="margin-bottom:6px;font:700 var(--t-sm)/1 var(--font-mono);color:var(--text-mute);letter-spacing:.1em">' +
+        return '<div style="margin:0 0 2px;font:700 11px/1 var(--font-mono);color:var(--text-mute);letter-spacing:.12em">' +
                  (i + 1) + '. ' + r.t.toUpperCase() + '</div>' +
                '<div class="ab-row ab-good"><div class="ab-label">GOOD<br><span style="font-size:10px;color:var(--text-mute)">' + r.gl + '</span></div>' +
                  '<div class="ab-track"><i class="ab-puck" data-g="' + i + '"></i></div></div>' +
-               '<div class="ab-row ab-bad" style="margin-bottom:14px"><div class="ab-label">BAD<br><span style="font-size:10px;color:var(--text-mute)">' + r.bl + '</span></div>' +
+               '<div class="ab-row ab-bad" style="margin-bottom:10px"><div class="ab-label">BAD<br><span style="font-size:10px;color:var(--text-mute)">' + r.bl + '</span></div>' +
                  '<div class="ab-track"><i class="ab-puck" data-b="' + i + '"></i></div></div>';
       }).join('');
     }
@@ -626,17 +626,18 @@ window.SlideFX = (function () {
      10 · Claude in Chrome 파이프라인 다이어그램
      ====================================================================== */
   function chromeFlowFX() {
+    // viewBox 는 900×540. 슬라이드 무대 비율에 가깝게 잡아야 여백이 덜 남는다.
     const NODES = [
-      { x: 90,  y: 60,  w: 210, h: 76, t: '작업 지시', s: '"구매 플로우 검증"', k: 'is-key' },
-      { x: 350, y: 60,  w: 210, h: 76, t: '탭 열기', s: 'navigate()' },
-      { x: 610, y: 60,  w: 210, h: 76, t: '화면 읽기', s: 'read_page()' },
-      { x: 610, y: 200, w: 210, h: 76, t: '조작', s: 'click · form_input' },
-      { x: 350, y: 200, w: 210, h: 76, t: '증거 수집', s: 'console · network', k: 'is-live' },
-      { x: 90,  y: 200, w: 210, h: 76, t: '판정 & GIF', s: 'assert → gif', k: 'is-key' }
+      { x: 80,  y: 70,  w: 230, h: 96, t: '작업 지시', s: '"구매 플로우 검증"', k: 'is-key' },
+      { x: 345, y: 70,  w: 230, h: 96, t: '탭 열기', s: 'navigate()' },
+      { x: 610, y: 70,  w: 230, h: 96, t: '화면 읽기', s: 'read_page()' },
+      { x: 610, y: 320, w: 230, h: 96, t: '조작', s: 'click · form_input' },
+      { x: 345, y: 320, w: 230, h: 96, t: '증거 수집', s: 'console · network', k: 'is-live' },
+      { x: 80,  y: 320, w: 230, h: 96, t: '판정 & GIF', s: 'assert → gif', k: 'is-key' }
     ];
     const EDGES = [
-      'M300 98 H350', 'M560 98 H610', 'M715 136 V200',
-      'M610 238 H560', 'M350 238 H300'
+      'M310 118 H345', 'M575 118 H610', 'M725 166 V320',
+      'M610 368 H575', 'M345 368 H310'
     ];
     let built = false, tl = null;
 
@@ -644,18 +645,18 @@ window.SlideFX = (function () {
       if (built) return; built = true;
       const nodes = NODES.map(function (n, i) {
         return '<g class="fnode ' + (n.k || '') + '" data-n="' + i + '" opacity="0">' +
-          '<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="14"/>' +
-          '<text x="' + (n.x + n.w / 2) + '" y="' + (n.y + 32) + '">' + n.t + '</text>' +
-          '<text class="sub" x="' + (n.x + n.w / 2) + '" y="' + (n.y + 55) + '">' + n.s + '</text></g>';
+          '<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h + '" rx="16"/>' +
+          '<text x="' + (n.x + n.w / 2) + '" y="' + (n.y + 42) + '" font-size="21">' + n.t + '</text>' +
+          '<text class="sub" x="' + (n.x + n.w / 2) + '" y="' + (n.y + 70) + '" font-size="15">' + n.s + '</text></g>';
       }).join('');
       const edges = EDGES.map(function (d, i) {
         return '<path class="fedge" id="ce' + i + '" d="' + d + '"/>';
       }).join('');
       $('#chrome-flow').innerHTML =
-        '<svg viewBox="0 0 900 320">' + edges + nodes +
-        '<circle class="fpacket" id="cpk" r="6" opacity="0"/>' +
-        '<text class="sub" x="450" y="308" text-anchor="middle" fill="#5c6779" ' +
-        'font-family="var(--font-mono)" font-size="13">실패하면 그 자리에서 스크린샷 + 콘솔 로그가 함께 남는다</text></svg>';
+        '<svg viewBox="0 0 900 540">' + edges + nodes +
+        '<circle class="fpacket" id="cpk" r="8" opacity="0"/>' +
+        '<text x="450" y="490" text-anchor="middle" fill="#8792a5" font-size="17">' +
+        '실패하면 그 자리에서 스크린샷 + 콘솔 로그가 함께 남는다</text></svg>';
     }
 
     function play() {
@@ -687,39 +688,39 @@ window.SlideFX = (function () {
     function build() {
       if (built) return; built = true;
       $('#arch-flow').innerHTML =
-        '<svg viewBox="0 0 900 340">' +
+        '<svg viewBox="0 0 900 560">' +
         // 정적 호스팅
         '<g class="fnode is-key" opacity="0" data-n>' +
-          '<rect x="330" y="12" width="240" height="66" rx="14"/>' +
-          '<text x="450" y="40">GitHub Pages</text>' +
-          '<text class="sub" x="450" y="62">정적 파일 (HTML/JS) 배포</text></g>' +
+          '<rect x="320" y="20" width="260" height="88" rx="16"/>' +
+          '<text x="450" y="58" font-size="21">GitHub Pages</text>' +
+          '<text class="sub" x="450" y="86" font-size="15">정적 파일 (HTML/JS) 배포</text></g>' +
         // 시그널링
         '<g class="fnode" opacity="0" data-n>' +
-          '<rect x="330" y="130" width="240" height="66" rx="14"/>' +
-          '<text x="450" y="158">시그널링 서버</text>' +
-          '<text class="sub" x="450" y="180">서로를 소개시켜 줄 때만</text></g>' +
+          '<rect x="320" y="205" width="260" height="88" rx="16"/>' +
+          '<text x="450" y="243" font-size="21">시그널링 서버</text>' +
+          '<text class="sub" x="450" y="271" font-size="15">서로를 소개시켜 줄 때만</text></g>' +
         // 폰
         '<g class="fnode is-live" opacity="0" data-n>' +
-          '<rect x="40" y="240" width="250" height="80" rx="14"/>' +
-          '<text x="165" y="272">📱 스마트폰 카메라</text>' +
-          '<text class="sub" x="165" y="296">/live · getUserMedia</text></g>' +
+          '<rect x="30" y="390" width="270" height="98" rx="16"/>' +
+          '<text x="165" y="428" font-size="21">📱 스마트폰 카메라</text>' +
+          '<text class="sub" x="165" y="458" font-size="15">/live · getUserMedia</text></g>' +
         // 노트북
         '<g class="fnode is-live" opacity="0" data-n>' +
-          '<rect x="610" y="240" width="250" height="80" rx="14"/>' +
-          '<text x="735" y="272">💻 이 슬라이드</text>' +
-          '<text class="sub" x="735" y="296">&lt;video&gt; 에 그대로</text></g>' +
+          '<rect x="600" y="390" width="270" height="98" rx="16"/>' +
+          '<text x="735" y="428" font-size="21">💻 이 슬라이드</text>' +
+          '<text class="sub" x="735" y="458" font-size="15">&lt;video&gt; 에 그대로</text></g>' +
         // 배포 화살표
-        '<path class="fedge" id="ae0" d="M400 78 C360 100 260 180 165 240"/>' +
-        '<path class="fedge" id="ae1" d="M500 78 C540 100 640 180 735 240"/>' +
+        '<path class="fedge" id="ae0" d="M390 108 C330 150 240 300 165 390"/>' +
+        '<path class="fedge" id="ae1" d="M510 108 C570 150 660 300 735 390"/>' +
         // 시그널링
-        '<path class="fedge" id="ae2" d="M330 163 C260 163 210 200 180 240"/>' +
-        '<path class="fedge" id="ae3" d="M570 163 C640 163 690 200 720 240"/>' +
+        '<path class="fedge" id="ae2" d="M320 250 C230 250 170 320 160 390"/>' +
+        '<path class="fedge" id="ae3" d="M580 250 C670 250 730 320 740 390"/>' +
         // P2P
-        '<path class="fedge is-hot" id="ae4" d="M290 288 H610" stroke-dasharray="0" stroke-width="3"/>' +
-        '<text x="450" y="276" text-anchor="middle" fill="#ffcb05" font-size="15" font-weight="700">영상 · P2P 직결</text>' +
-        '<text x="450" y="318" text-anchor="middle" fill="#5c6779" font-size="13">서버를 거치지 않는다 → 지연 최소, 대역폭 비용 0</text>' +
-        '<circle class="fpacket" id="apk" r="7" opacity="0"/>' +
-        '<circle class="fpacket is-aqua" id="apk2" r="5" opacity="0"/>' +
+        '<path class="fedge is-hot" id="ae4" d="M300 440 H600" stroke-dasharray="0" stroke-width="4"/>' +
+        '<text x="450" y="424" text-anchor="middle" fill="#ffcb05" font-size="19" font-weight="700">영상 · P2P 직결</text>' +
+        '<text x="450" y="472" text-anchor="middle" fill="#8792a5" font-size="15">서버를 거치지 않는다 → 지연 최소, 대역폭 비용 0</text>' +
+        '<circle class="fpacket" id="apk" r="9" opacity="0"/>' +
+        '<circle class="fpacket is-aqua" id="apk2" r="6" opacity="0"/>' +
         '</svg>';
     }
 
@@ -738,11 +739,11 @@ window.SlideFX = (function () {
       gsap.set(['#apk', '#apk2'], { opacity: 1 });
       gsap.to('#apk', {
         duration: 1.5, repeat: -1, ease: 'none', delay: 1,
-        motionPath: { path: 'M290 288 H610', align: false }
+        motionPath: { path: 'M300 440 H600', align: false }
       });
       gsap.to('#apk2', {
         duration: 1.9, repeat: -1, ease: 'none', delay: 1.4,
-        motionPath: { path: 'M610 288 H290', align: false }
+        motionPath: { path: 'M600 440 H300', align: false }
       });
       if (D.isReduced()) { tl.progress(1); gsap.killTweensOf(['#apk', '#apk2']); }
     }
@@ -772,24 +773,24 @@ window.SlideFX = (function () {
       let g = '';
       STEPS.forEach(function (s, i) {
         const col = i % 3, row = (i / 3) | 0;
-        const x = 40 + col * 280, y = 40 + row * 150;
+        const x = 40 + col * 290, y = 60 + row * 250;
         g += '<g class="fnode ' + (i === 5 ? 'is-key' : (i === 4 ? 'is-live' : '')) + '" opacity="0">' +
-             '<rect x="' + x + '" y="' + y + '" width="230" height="82" rx="14"/>' +
-             '<text x="' + (x + 115) + '" y="' + (y + 36) + '">' + s[0] + '</text>' +
-             '<text class="sub" x="' + (x + 115) + '" y="' + (y + 60) + '">' + s[1] + '</text>' +
-             '<circle cx="' + (x + 20) + '" cy="' + (y + 16) + '" r="13" fill="#ffcb05"/>' +
-             '<text x="' + (x + 20) + '" y="' + (y + 21) + '" fill="#241d00" font-size="13" font-weight="800">' + (i + 1) + '</text>' +
+             '<rect x="' + x + '" y="' + y + '" width="245" height="104" rx="16"/>' +
+             '<text x="' + (x + 122) + '" y="' + (y + 48) + '" font-size="21">' + s[0] + '</text>' +
+             '<text class="sub" x="' + (x + 122) + '" y="' + (y + 78) + '" font-size="15">' + s[1] + '</text>' +
+             '<circle cx="' + (x + 24) + '" cy="' + (y + 20) + '" r="15" fill="#ffcb05"/>' +
+             '<text x="' + (x + 24) + '" y="' + (y + 26) + '" fill="#241d00" font-size="15" font-weight="800">' + (i + 1) + '</text>' +
              '</g>';
       });
       const edges = [
-        'M270 81 H320', 'M550 81 H600',
-        'M715 122 C715 150 200 150 155 190',   // 줄바꿈 연결
-        'M270 231 H320', 'M550 231 H600'
+        'M285 112 H330', 'M575 112 H620',
+        'M742 164 C742 220 210 230 162 310',   // 줄바꿈 연결
+        'M285 362 H330', 'M575 362 H620'
       ];
-      $('#work-flow').innerHTML = '<svg viewBox="0 0 880 340">' +
+      $('#work-flow').innerHTML = '<svg viewBox="0 0 900 500">' +
         edges.map(function (d, i) { return '<path class="fedge" id="we' + i + '" d="' + d + '" opacity="0"/>'; }).join('') +
         g +
-        '<text x="440" y="330" text-anchor="middle" fill="#5c6779" font-size="13">' +
+        '<text x="450" y="470" text-anchor="middle" fill="#8792a5" font-size="17">' +
         '시간의 70%는 1~3단계. 모션은 마지막에 얹는 10%다.</text></svg>';
     }
 
