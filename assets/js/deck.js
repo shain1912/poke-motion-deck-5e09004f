@@ -301,6 +301,14 @@ window.Deck = (function () {
     window.addEventListener('resize', fit);
     window.addEventListener('orientationchange', function () { setTimeout(fit, 120); });
 
+    // 주소창의 #/n 을 바꾸면 그 슬라이드로 이동한다 (링크로 특정 장 공유 가능)
+    window.addEventListener('hashchange', function () {
+      const h = /#\/(\d+)/.exec(location.hash);
+      if (!h) return;
+      const i = Math.max(0, parseInt(h[1], 10) - 1);
+      if (i !== state.index) goTo(i);
+    });
+
     // 슬라이드별 모션 등록 (slides.js)
     if (window.SlideFX && SlideFX.install) SlideFX.install(API);
 
