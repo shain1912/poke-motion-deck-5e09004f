@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>포켓몬 굿즈샵 · POKÉ GOODS</title>
+<meta name="description" content="포켓몬 굿즈 스토어 데모 — GSAP Flip · anime.js 로 만든 순수 정적 웹앱">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23ee1515'/><path d='M4 50h92' stroke='%23000' stroke-width='9'/><path d='M4 50a46 46 0 0 0 92 0z' fill='%23fff'/><circle cx='50' cy='50' r='15' fill='%23fff' stroke='%23000' stroke-width='9'/></svg>">
+<!-- 웹폰트만 CDN 허용. 실패해도 tokens.css 의 시스템 폰트 폴백으로 그대로 읽힌다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+
+<a class="skip" href="#grid">본문 바로가기</a>
+
+<!-- ══════════════════════════════════════════════════════════ 헤더 -->
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="ball-logo" aria-hidden="true"><i></i></span>
+      <span class="brand-tx">POKÉ<b>GOODS</b></span>
+    </div>
+
+    <div class="search" role="search">
+      <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+      </svg>
+      <input id="q" type="search" autocomplete="off" placeholder="상품 검색 (예: 피카츄)"
+             aria-label="상품 검색" aria-describedby="result-meta">
+      <button class="search-clear" id="q-clear" type="button" aria-label="검색어 지우기" hidden>&times;</button>
+    </div>
+
+    <button class="cart-btn" id="cart-btn" type="button"
+            aria-label="장바구니 열기" aria-controls="cart-sheet" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 6h16l-1.6 10.2a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8z"/>
+        <path d="M9 6a3 3 0 0 1 6 0"/>
+      </svg>
+      <span class="cart-label">장바구니</span>
+      <span class="badge" id="cart-count" data-empty="true">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ════════════════════════════════════════════════════════ 히어로 -->
+  <!-- 배경(영상/스틸)은 shop.js 가 상황에 맞게 주입한다.
+       compact · prefers-reduced-motion 이면 mp4 대신 jpg 스틸만 쓴다 -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-in">
+      <div class="hero-tx">
+        <p class="hero-kicker" data-hero>2026 SPRING COLLECTION</p>
+        <h1 class="hero-title" id="hero-title" data-hero>오늘도 <em>한 마리</em><br>데려가세요</h1>
+        <p class="hero-sub" data-hero>피카츄부터 이브이까지 16종. 5만원 이상 구매하면 배송비는 저희가 냅니다.</p>
+        <div class="hero-cta" data-hero>
+          <button class="btn primary" id="hero-new" type="button">신상 보러가기</button>
+          <button class="btn ghost" id="hero-best" type="button">베스트 먼저 보기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════ 필터 / 정렬 -->
+  <!-- 필터 축 2개(종류 × 캐릭터)를 동시에 걸 수 있다 -->
+  <section class="toolbar" aria-label="상품 필터">
+    <div class="axes">
+      <div class="axis">
+        <span class="axis-label" id="ax-cat">종류</span>
+        <div class="chips" id="chips-cat" role="group" aria-labelledby="ax-cat"></div>
+      </div>
+      <div class="axis">
+        <span class="axis-label" id="ax-char">캐릭터</span>
+        <div class="chips" id="chips-char" role="group" aria-labelledby="ax-char"></div>
+      </div>
+    </div>
+    <div class="sortwrap">
+      <label class="sr-only" for="sort">정렬 기준</label>
+      <select id="sort" aria-label="정렬 기준"></select>
+      <svg class="caret" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 10l5 5 5-5"/></svg>
+    </div>
+  </section>
+
+  <p class="result-meta" id="result-meta" role="status" aria-live="polite">상품 12개</p>
+
+  <!-- ══════════════════════════════════════════════════════ 상품 그리드 -->
+  <div class="grid" id="grid"></div>
+
+  <!-- 빈 상태 · 검색 결과 없음 -->
+  <div class="empty" id="empty-search" hidden>
+    <div class="empty-art" id="empty-search-art" aria-hidden="true"></div>
+    <h2>찾는 굿즈가 없어요</h2>
+    <p id="empty-search-msg">다른 이름으로 검색해 보시겠어요?</p>
+    <button class="btn ghost" id="empty-reset" type="button">전체 상품 보기</button>
+  </div>
+
+  <footer class="foot">
+    <p><b>POKÉ GOODS</b> — 발표용 데모 스토어입니다. 실제 결제·배송은 일어나지 않습니다.</p>
+    <p class="foot-sub">순수 정적 HTML/CSS/JS · GSAP Flip · anime.js · 외부 이미지 0개</p>
+  </footer>
+</main>
+
+<!-- ══════════════════════════════════════════════════════ 장바구니 드로어 -->
+<div class="sheet sheet-right" id="cart-sheet" aria-hidden="true">
+  <div class="scrim" data-close="cart"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <header class="drawer-head">
+      <h2 id="cart-title">장바구니 <span class="count-pill" id="cart-title-count">0</span></h2>
+      <button class="icon-btn" data-close="cart" type="button" aria-label="장바구니 닫기">&times;</button>
+    </header>
+
+    <div class="drawer-body">
+      <ul class="cart-list" id="cart-list"></ul>
+
+      <div class="empty is-slim" id="empty-cart">
+        <div class="empty-art" id="empty-cart-art" aria-hidden="true"></div>
+        <h3>장바구니가 비었어요</h3>
+        <p>마음에 드는 굿즈를 담아보세요.</p>
+        <button class="btn ghost" data-close="cart" type="button">쇼핑 계속하기</button>
+      </div>
+    </div>
+
+    <footer class="drawer-foot" id="cart-foot">
+      <div class="ship">
+        <p class="ship-msg" id="ship-msg">5만원 이상 무료배송</p>
+        <div class="ship-track" role="img" aria-label="무료배송까지 남은 금액 게이지" id="ship-track">
+          <i class="ship-fill" id="ship-fill"></i>
+        </div>
+      </div>
+
+      <dl class="sum">
+        <div><dt>상품 금액</dt><dd id="sum-goods">₩0</dd></div>
+        <div><dt>배송비</dt><dd id="sum-ship">₩0</dd></div>
+        <div class="sum-total"><dt>결제 예정</dt><dd id="sum-total">₩0</dd></div>
+      </dl>
+
+      <div class="drawer-actions">
+        <button class="btn ghost sm" id="cart-clear" type="button">비우기</button>
+        <button class="btn primary grow" id="cart-checkout" type="button">주문하기</button>
+      </div>
+    </footer>
+  </aside>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ 상품 상세 모달 -->
+<div class="sheet sheet-center" id="pm-sheet" aria-hidden="true">
+  <div class="scrim" data-close="pm"></div>
+  <div class="pmodal" role="dialog" aria-modal="true" aria-labelledby="pm-name">
+    <button class="icon-btn pm-close" data-close="pm" type="button" aria-label="상세 닫기">&times;</button>
+
+    <div class="pm-media" id="pm-media"></div>
+
+    <div class="pm-info">
+      <div class="pm-tags" id="pm-tags" data-pm></div>
+      <h2 class="pm-name" id="pm-name" data-pm></h2>
+      <p class="pm-price" id="pm-price" data-pm></p>
+      <p class="pm-desc" id="pm-desc" data-pm></p>
+      <ul class="pm-points" id="pm-points" data-pm></ul>
+
+      <div class="pm-opt" data-pm>
+        <p class="pm-opt-label" id="pm-opt-label">옵션</p>
+        <div class="opts" id="pm-opts" role="radiogroup" aria-labelledby="pm-opt-label"></div>
+      </div>
+
+      <div class="pm-buy" data-pm>
+        <div class="stepper" role="group" aria-label="수량">
+          <button class="step-btn" id="pm-minus" type="button" aria-label="수량 줄이기">&minus;</button>
+          <output class="step-val" id="pm-qty" aria-live="polite">1</output>
+          <button class="step-btn" id="pm-plus" type="button" aria-label="수량 늘리기">+</button>
+        </div>
+        <button class="btn primary grow" id="pm-add" type="button">장바구니 담기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ 체크아웃 -->
+<div class="sheet sheet-center" id="co-sheet" aria-hidden="true">
+  <div class="scrim" data-close="co"></div>
+  <div class="cmodal" role="dialog" aria-modal="true" aria-labelledby="co-title">
+    <header class="cmodal-head">
+      <h2 id="co-title">주문하기</h2>
+      <button class="icon-btn" data-close="co" type="button" aria-label="주문 닫기">&times;</button>
+    </header>
+
+    <!-- 스텝 진행 -->
+    <ol class="stepper-bar" id="co-steps" aria-label="주문 단계">
+      <li class="cstep is-on" data-step="1"><span class="cs-dot">1</span><span class="cs-tx">배송정보</span></li>
+      <li class="cstep" data-step="2"><span class="cs-dot">2</span><span class="cs-tx">결제수단</span></li>
+      <li class="cstep" data-step="3"><span class="cs-dot">3</span><span class="cs-tx">주문완료</span></li>
+      <div class="cs-rail"><i class="cs-rail-fill" id="cs-rail-fill"></i></div>
+    </ol>
+
+    <div class="cmodal-body">
+
+      <!-- ① 배송정보 -->
+      <section class="cpane is-on" id="co-p1" aria-label="배송정보 입력">
+        <div class="field">
+          <label for="f-name">받는 분</label>
+          <input id="f-name" type="text" autocomplete="name" placeholder="홍길동" aria-describedby="e-name">
+          <p class="err" id="e-name" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-tel">연락처</label>
+          <input id="f-tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678" aria-describedby="e-tel">
+          <p class="err" id="e-tel" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-addr">주소</label>
+          <input id="f-addr" type="text" autocomplete="street-address" placeholder="관동지방 태초마을 1-1" aria-describedby="e-addr">
+          <p class="err" id="e-addr" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-memo">배송 메모 <span class="opt-mark">(선택)</span></label>
+          <input id="f-memo" type="text" placeholder="부재 시 몬스터볼에 넣어주세요">
+        </div>
+      </section>
+
+      <!-- ② 결제수단 -->
+      <section class="cpane" id="co-p2" aria-label="결제수단 선택" hidden>
+        <div class="pay-list" id="pay-list" role="radiogroup" aria-labelledby="pay-label">
+          <p class="pay-label sr-only" id="pay-label">결제수단</p>
+        </div>
+        <p class="notice">
+          <b>데모 안내</b> — 실제 결제는 일어나지 않습니다. 카드번호 같은 민감 정보는 입력받지도, 저장하지도 않습니다.
+        </p>
+        <p class="err" id="e-pay" role="alert" hidden></p>
+      </section>
+
+      <!-- ③ 주문 완료 -->
+      <section class="cpane cdone" id="co-p3" aria-label="주문 완료" hidden>
+        <div class="done-art" id="done-art" aria-hidden="true">
+          <svg class="ball-open" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <g id="ball-bottom">
+              <path d="M18 60a42 42 0 0 0 84 0z" fill="#eef1f7" stroke="#0d1017" stroke-width="5"/>
+            </g>
+            <g id="ball-top">
+              <path d="M18 60a42 42 0 0 1 84 0z" fill="#ee1515" stroke="#0d1017" stroke-width="5"/>
+            </g>
+            <g id="ball-core">
+              <circle cx="60" cy="60" r="14" fill="#fff" stroke="#0d1017" stroke-width="5"/>
+              <circle cx="60" cy="60" r="5.5" fill="#ffcb05"/>
+            </g>
+          </svg>
+          <div class="confetti-layer" id="confetti"></div>
+        </div>
+        <h3 class="done-title">주문이 완료됐어요!</h3>
+        <p class="done-sub">잡은 굿즈는 곧 배송됩니다.</p>
+        <dl class="done-meta">
+          <div><dt>주문번호</dt><dd id="done-no">—</dd></div>
+          <div><dt>결제 금액</dt><dd id="done-total">₩0</dd></div>
+          <div><dt>받는 분</dt><dd id="done-to">—</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <footer class="cmodal-foot" id="co-foot">
+      <button class="btn ghost" id="co-back" type="button">뒤로</button>
+      <button class="btn primary grow" id="co-next" type="button">결제수단 선택</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ 토스트 -->
+<div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<script src="../assets/vendor/gsap.min.js"></script>
+<script src="../assets/vendor/Flip.min.js"></script>
+<script src="../assets/vendor/anime.umd.min.js"></script>
+<script src="../assets/js/goods.js"></script>
+<script src="data.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>

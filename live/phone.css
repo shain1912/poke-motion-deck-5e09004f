@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Phone — 슬라이드 중계 송출 페이지
+   세로 화면 전용 · 다크 · 큰 터치 타깃 · 노치 안전영역 대응
+   컬러/타이포/모션 값은 전부 ../assets/css/tokens.css 를 재사용한다.
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg-sunken);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(255, 203, 5, .10), transparent 60%),
+    radial-gradient(900px 500px at 50% 110%, rgba(238, 21, 21, .10), transparent 60%),
+    var(--bg-sunken);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--t-md);
+  line-height: var(--lh-snug);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+[hidden] { display: none !important; }
+
+/* --- 셸 ----------------------------------------------------------------- */
+.app {
+  min-height: 100vh;
+  /* 데스크톱 브라우저로 열어 검증할 때도 폰 비율로 보이게 폭을 묶어 둔다 */
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding:
+    calc(env(safe-area-inset-top,  0px) + var(--s-3))
+    calc(env(safe-area-inset-right, 0px) + var(--s-4))
+    calc(env(safe-area-inset-bottom, 0px) + var(--s-4))
+    calc(env(safe-area-inset-left,  0px) + var(--s-4));
+}
+/* dvh 지원 브라우저에서는 주소창 변화를 따라가게 */
+@supports (height: 100dvh) {
+  body, .app { min-height: 100dvh; }
+}
+
+/* --- 상단 바 ------------------------------------------------------------ */
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 var(--t-sm)/1 var(--font-mono);
+  letter-spacing: .16em;
+  color: var(--text-soft);
+}
+.ball {
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(#ee1515 0 47%, #111 47% 53%, #fff 53% 100%);
+  box-shadow: 0 0 0 1.5px #111 inset;
+  flex: none;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, .05);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .1em;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--n-500); flex: none; }
+.badge.is-idle i { background: var(--n-500); }
+.badge.is-wait i { background: var(--c-volt); animation: p-pulse 1.4s var(--e-inout) infinite; }
+.badge.is-live   { color: #fff; border-color: rgba(238, 21, 21, .55); background: rgba(238, 21, 21, .16); }
+.badge.is-live i { background: #ff3b3b; animation: p-pulse 1.4s var(--e-inout) infinite; }
+.badge.is-err    { color: #ff9a9a; border-color: rgba(238, 21, 21, .5); }
+.badge.is-err i  { background: #ee1515; }
+
+@keyframes p-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: .35; transform: scale(.72); }
+}
+
+/* --- 카드 --------------------------------------------------------------- */
+.card {
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  box-shadow: var(--e-2);
+}
+
+h1 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-2xl);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tr-tight);
+}
+
+.muted { color: var(--text-mute); margin: 0; }
+.sm { font-size: var(--t-sm); line-height: var(--lh-body); }
+.center { text-align: center; }
+
+/* --- 코드 입력 ---------------------------------------------------------- */
+.join { display: flex; flex-direction: column; gap: var(--s-4); margin: auto 0; }
+
+.codeinput {
+  width: 100%;
+  padding: 18px 12px;
+  border-radius: var(--r-md);
+  border: 2px solid var(--line-strong);
+  background: var(--bg-sunken);
+  color: var(--c-volt);
+  font: 800 40px/1 var(--font-mono);
+  letter-spacing: .34em;
+  text-indent: .34em;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color var(--d-fast) linear;
+}
+.codeinput:focus { border-color: var(--c-volt); }
+.codeinput::placeholder { color: var(--n-400); letter-spacing: .3em; }
+
+/* --- 프리뷰 무대 --------------------------------------------------------- */
+.live { display: flex; flex-direction: column; gap: var(--s-4); flex: 1; min-height: 0; }
+
+.stagewrap {
+  position: relative;
+  flex: none;
+  /* 슬라이드에 실제로 나가는 프레임 그대로를 보여준다(잘라내지 않는다) */
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong);
+  background: #05070d;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+/* aspect-ratio 미지원 대비 */
+@supports not (aspect-ratio: 16 / 9) {
+  .stagewrap { height: 52vw; min-height: 180px; max-height: 260px; }
+}
+.stagewrap video {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}
+.stage-empty {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; justify-items: center;
+  gap: 10px;
+  text-align: center;
+  color: var(--text-mute);
+  font-size: var(--t-sm);
+  line-height: var(--lh-body);
+  padding: var(--s-4);
+}
+.stage-empty .cam { font-size: 40px; opacity: .7; }
+
+.pill {
+  position: absolute;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--r-pill);
+  background: rgba(5, 6, 11, .72);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line-strong);
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: .1em;
+  color: var(--text-soft);
+}
+.pill.is-room { right: 10px; bottom: 10px; }
+.pill.is-room b { color: var(--c-volt); letter-spacing: .22em; margin-left: 2px; }
+.pill.is-warn {
+  left: 10px; top: 10px;
+  color: var(--accent-ink);
+  background: var(--c-volt);
+  border-color: transparent;
+}
+
+/* --- 메시지 -------------------------------------------------------------- */
+.msg {
+  flex: none;
+  margin: 0;
+  min-height: 3em;
+  font-size: var(--t-sm);
+  line-height: var(--lh-body);
+  color: var(--text-soft);
+}
+.msg.is-err { color: #ff9a9a; }
+
+/* --- 버튼 ---------------------------------------------------------------- */
+.actions { flex: none; display: flex; flex-direction: column; gap: var(--s-3); }
+.actions-row { display: flex; gap: var(--s-2); }
+.actions-row .btn { flex: 1; }
+
+.btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-hi);
+  color: var(--text);
+  font: 700 var(--t-md)/1 var(--font-sans);
+  letter-spacing: var(--tr-flat);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--d-instant) var(--e-spring), opacity var(--d-fast) linear;
+}
+.btn:active { transform: scale(.97); }
+.btn[disabled] { opacity: .38; pointer-events: none; }
+.btn.is-primary {
+  background: var(--c-volt);
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: var(--glow-volt);
+}
+.btn.is-big { min-height: 66px; font-size: var(--t-lg); font-weight: 800; }
+.btn.is-danger { background: rgba(238, 21, 21, .16); border-color: rgba(238, 21, 21, .5); color: #ff9a9a; }
+
+/* --- 리모컨 -------------------------------------------------------------- */
+.remote {
+  margin-top: auto;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.slideinfo {
+  text-align: center;
+  font: 700 var(--t-md)/1.4 var(--font-mono);
+  color: var(--c-aqua);
+  min-height: 2.8em;
+  display: grid;
+  place-items: center;
+  padding: 0 var(--s-2);
+  word-break: keep-all;
+}
+.navrow { display: flex; gap: var(--s-3); }
+.navbtn {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-height: 92px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 34px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--d-instant) var(--e-spring), background var(--d-fast) linear;
+}
+.navbtn:active { transform: scale(.96); background: var(--c-volt); color: var(--accent-ink); }
+.navbtn[disabled] { opacity: .35; pointer-events: none; }
+
+/* --- 화면 밖 캔버스 (테스트 패턴 소스) ----------------------------------- */
+.offscreen {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 320px;
+  height: 180px;
+  pointer-events: none;
+  opacity: .01;
+}
+
+/* --- 가로로 눕히거나 데스크톱 브라우저로 열었을 때 -----------------------
+   프리뷰를 줄여 ◀ ▶ 리모컨이 화면 안에 남아 있게 압축한다.               */
+@media (orientation: landscape) and (max-height: 720px) {
+  .app { gap: var(--s-3); }
+  .stagewrap { aspect-ratio: auto; height: 30vh; min-height: 140px; }
+  .btn.is-big { min-height: 52px; font-size: var(--t-md); }
+  .btn { min-height: 46px; padding: 10px 14px; }
+  .navbtn { min-height: 64px; font-size: 26px; }
+  .msg { min-height: 0; }
+  .remote { padding-top: var(--s-3); }
+  .slideinfo { min-height: 0; font-size: var(--t-sm); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge i { animation: none !important; }
+}

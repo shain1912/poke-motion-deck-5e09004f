@@ -1,0 +1,156 @@
+/* ==========================================================================
+   POKÉ GOODS — Design Tokens
+   레퍼런스에서 추출한 값을 단 하나의 진실 공급원으로 고정한다.
+   덱(index.html)과 굿즈샵(shop/)이 이 파일을 공유한다.
+   ========================================================================== */
+
+:root {
+  /* --- Brand / Core palette ------------------------------------------ */
+  --c-volt:      #ffcb05;   /* 시그니처 옐로우 */
+  --c-volt-deep: #f0a500;
+  --c-ball:      #ee1515;   /* 볼 레드 */
+  --c-ball-deep: #b80d0d;
+  --c-deep:      #3b4cca;   /* 로고 블루 */
+  --c-aqua:      #35d2c4;
+  --c-grape:     #8b5cf6;
+  --c-leaf:      #4ade80;
+
+  /* --- Neutrals (다크 우선) ------------------------------------------- */
+  --n-000: #05060b;
+  --n-050: #0b0d14;
+  --n-100: #11141e;
+  --n-150: #171b28;
+  --n-200: #1f2433;
+  --n-300: #2c3345;
+  --n-400: #3e4759;
+  --n-500: #5c6779;
+  --n-600: #8792a5;
+  --n-700: #b3bccc;
+  --n-800: #dbe1ec;
+  --n-900: #f5f7fb;
+
+  /* --- Semantic ------------------------------------------------------- */
+  --bg:            var(--n-050);
+  --bg-raised:     var(--n-100);
+  --bg-sunken:     var(--n-000);
+  --surface:       var(--n-150);
+  --surface-hi:    var(--n-200);
+  --line:          rgba(255, 255, 255, 0.09);
+  --line-strong:   rgba(255, 255, 255, 0.18);
+  --text:          var(--n-900);
+  --text-soft:     var(--n-700);
+  --text-mute:     var(--n-600);
+  --accent:        var(--c-volt);
+  --accent-ink:    #241d00;
+
+  /* --- Typography ----------------------------------------------------- */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+               "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "D2Coding", ui-monospace,
+               Consolas, "Courier New", monospace;
+
+  /* 1.25 modular scale, 16px base */
+  --t-xs:   12px;
+  --t-sm:   14px;
+  --t-md:   16px;
+  --t-lg:   20px;
+  --t-xl:   25px;
+  --t-2xl:  31px;
+  --t-3xl:  39px;
+  --t-4xl:  49px;
+  --t-5xl:  61px;
+  --t-6xl:  76px;
+  --t-7xl:  95px;
+
+  --lh-tight: 1.12;
+  --lh-snug:  1.35;
+  --lh-body:  1.65;
+
+  --tr-tight: -0.03em;
+  --tr-flat:  -0.015em;
+
+  /* --- Spacing (4px base) --------------------------------------------- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* --- Radius --------------------------------------------------------- */
+  --r-sm:  8px;
+  --r-md:  14px;
+  --r-lg:  22px;
+  --r-xl:  32px;
+  --r-pill: 999px;
+
+  /* --- Elevation ------------------------------------------------------ */
+  --e-1: 0 1px 2px rgba(0, 0, 0, .32);
+  --e-2: 0 6px 18px -6px rgba(0, 0, 0, .55);
+  --e-3: 0 18px 48px -12px rgba(0, 0, 0, .65);
+  --e-4: 0 40px 90px -20px rgba(0, 0, 0, .75);
+  --glow-volt: 0 0 0 1px rgba(255, 203, 5, .35), 0 12px 40px -12px rgba(255, 203, 5, .45);
+
+  /* --- Motion tokens --------------------------------------------------- */
+  /* duration: 이동 거리·요소 크기에 비례해서 고른다 */
+  --d-instant: 90ms;
+  --d-fast:    160ms;
+  --d-base:    260ms;
+  --d-slow:    420ms;
+  --d-story:   720ms;
+
+  /* easing: 진입은 감속, 이탈은 가속, 상태전환은 표준 */
+  --e-out:     cubic-bezier(.22, 1, .36, 1);      /* 진입 · 확장 */
+  --e-in:      cubic-bezier(.55, 0, 1, .45);      /* 이탈 · 축소 */
+  --e-inout:   cubic-bezier(.65, 0, .35, 1);      /* 위치 이동 */
+  --e-spring:  cubic-bezier(.34, 1.56, .64, 1);   /* 강조 · 팝 */
+
+  /* --- Layout --------------------------------------------------------- */
+  --stage-w: 1600px;
+  --stage-h: 900px;
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-drawer: 400;
+  --z-modal: 500;
+  --z-toast: 700;
+}
+
+/* 라이트 테마는 굿즈샵의 "밝은 매장" 모드에서 사용 */
+[data-theme="light"] {
+  --bg:        #fbfcff;
+  --bg-raised: #ffffff;
+  --bg-sunken: #eef1f7;
+  --surface:   #ffffff;
+  --surface-hi:#f3f5fa;
+  --line:      rgba(12, 18, 34, .10);
+  --line-strong: rgba(12, 18, 34, .20);
+  --text:      #10131c;
+  --text-soft: #3c4457;
+  --text-mute: #6b7488;
+  --e-2: 0 6px 18px -8px rgba(21, 28, 48, .22);
+  --e-3: 0 18px 44px -14px rgba(21, 28, 48, .26);
+  --e-4: 0 40px 90px -24px rgba(21, 28, 48, .30);
+}
+
+/* 접근성: 사용자가 모션을 줄이길 원하면 장식성 모션을 죽인다.
+   (JS 쪽에서도 window.matchMedia 로 동일하게 분기한다) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-instant: 1ms;
+    --d-fast:    1ms;
+    --d-base:    1ms;
+    --d-slow:    1ms;
+    --d-story:   1ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

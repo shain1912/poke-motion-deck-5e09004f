@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#05060b">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>슬라이드 중계 · 폰 카메라</title>
+<meta name="description" content="스마트폰 카메라를 발표 슬라이드로 실시간 송출하고, 슬라이드를 원격으로 넘긴다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23ee1515'/><path d='M4 50h92' stroke='%23000' stroke-width='9'/><path d='M4 50a46 46 0 0 0 92 0z' fill='%23fff'/><circle cx='50' cy='50' r='15' fill='%23fff' stroke='%23000' stroke-width='9'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="phone.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 상단 바 ------------------------------------------------------------ -->
+  <header class="bar">
+    <div class="brand"><span class="ball" aria-hidden="true"></span>POKÉ SLIDE</div>
+    <div class="badge is-idle" id="p-status"><i></i><span>대기</span></div>
+  </header>
+
+  <!-- 코드 입력 (해시가 없을 때) ------------------------------------------ -->
+  <section class="card join" id="p-join" hidden>
+    <h1>방 코드 입력</h1>
+    <p class="muted">발표 슬라이드 오른쪽에 표시된 <b>4자리 코드</b>를 입력하세요.</p>
+    <input id="p-code-input" class="codeinput" type="text" inputmode="text"
+           autocomplete="off" autocorrect="off" autocapitalize="characters"
+           spellcheck="false" maxlength="4" placeholder="····" aria-label="방 코드 4자리">
+    <button class="btn is-primary is-big" id="p-join-go" type="button">접속하기</button>
+    <p class="muted sm" id="p-join-msg"></p>
+  </section>
+
+  <!-- 송출 화면 ----------------------------------------------------------- -->
+  <section class="live" id="p-live" hidden>
+
+    <div class="stagewrap">
+      <video id="p-preview" playsinline autoplay muted></video>
+      <div class="stage-empty" id="p-preview-empty">
+        <span class="cam" aria-hidden="true">📷</span>
+        <p>아래 <b>송출 시작</b>을 누르면<br>카메라가 켜집니다</p>
+      </div>
+      <div class="pill is-warn" id="p-fallback" hidden>테스트 패턴 송출 중</div>
+      <div class="pill is-room">ROOM <b id="p-room">····</b></div>
+    </div>
+
+    <p class="msg" id="p-msg">방 코드를 확인하고 송출을 시작하세요.</p>
+
+    <div class="actions">
+      <button class="btn is-primary is-big" id="p-start" type="button">▶ 송출 시작</button>
+      <div class="actions-row">
+        <button class="btn" id="p-flip" type="button" disabled>⇋ 전/후면</button>
+        <button class="btn" id="p-retry" type="button" disabled>↻ 재연결</button>
+        <button class="btn" id="p-stop" type="button" disabled>■ 중지</button>
+      </div>
+    </div>
+
+    <!-- 리모컨 ----------------------------------------------------------- -->
+    <div class="remote">
+      <div class="slideinfo" id="p-slide">— / — · 연결 대기</div>
+      <div class="navrow">
+        <button class="navbtn" id="p-prev" type="button" aria-label="이전 슬라이드">◀</button>
+        <button class="navbtn" id="p-next" type="button" aria-label="다음 슬라이드">▶</button>
+      </div>
+      <p class="muted sm center">슬라이드가 연결되면 버튼으로 넘길 수 있습니다.</p>
+    </div>
+
+  </section>
+
+  <!-- 테스트 패턴용 캔버스 (화면 밖 · captureStream 소스) ------------------ -->
+  <canvas id="p-canvas" width="960" height="540" class="offscreen" aria-hidden="true"></canvas>
+
+</div>
+
+<script src="../assets/vendor/peerjs.min.js"></script>
+<script src="phone.js"></script>
+</body>
+</html>

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>코드로 만드는 모션 · anime.js / GSAP / manim</title>
+<meta name="description" content="anime.js · GSAP · manim · 디자인 토큰 · Claude in Chrome 플로우 자동화 — 라이브 시연이 붙은 프레젠테이션 덱">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23ee1515'/><path d='M4 50h92' stroke='%23000' stroke-width='9'/><path d='M4 50a46 46 0 0 0 92 0z' fill='%23fff'/><circle cx='50' cy='50' r='15' fill='%23fff' stroke='%23000' stroke-width='9'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/deck.css">
+</head>
+<body>
+
+<div id="viewport">
+  <main id="stage">
+    <div id="progress"></div>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         01 · 커버
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-cover"
+             data-title="코드로 만드는 모션"
+             data-chapter="INTRO"
+             data-desc="표지 — 오늘 다룰 것 한 문장"
+             data-notes="이 덱 자체가 데모입니다. 지금 보고 계신 타이틀 모션이 <b>GSAP 타임라인</b>, 배경 볼 궤도가 <b>MotionPath</b>. 마지막 두 장에서는 제가 직접 만든 포켓몬 굿즈샵과 제 폰 카메라가 이 화면 안에서 실시간으로 돕니다.">
+      <div id="cover-fx"></div>
+      <div class="cover-inner">
+        <div class="kicker" data-anim>Animation · Design · Video</div>
+        <h1 class="cover-title">
+          <span class="line"><span class="word">코드로</span> <span class="word">만드는</span></span>
+          <span class="line"><span class="word hl">모션</span><span class="word">,</span></span>
+          <span class="line"><span class="word">화면</span> <span class="word">안에서</span> <span class="word">증명하기</span></span>
+        </h1>
+        <p class="s-sub" data-anim style="font-size:var(--t-xl);max-width:56ch">
+          anime.js · GSAP · manim 으로 만들고, 디자인 토큰으로 규칙을 세우고,
+          Claude in Chrome 으로 플로우를 자동 검증한다. 마지막엔 실물 웹과 폰 카메라를 이 슬라이드 위에 띄운다.
+        </p>
+        <div class="cover-meta">
+          <span class="chip is-volt" data-anim>anime.js v4</span>
+          <span class="chip is-aqua" data-anim>GSAP 3.13</span>
+          <span class="chip is-grape" data-anim>manim CE</span>
+          <span class="chip is-red" data-anim>WebRTC Live</span>
+          <span class="chip" data-anim>Claude in Chrome</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         02 · 아젠다
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-agenda"
+             data-title="오늘의 흐름"
+             data-chapter="INTRO"
+             data-desc="4개 파트 · 도구 → 규칙 → 자동화 → 라이브"
+             data-notes="총 16장, 시연 포함 25분 기준. <b>파트 4에서 네트워크가 필요</b>합니다 — 폰 LTE로 붙으니 발표장 와이파이가 죽어도 됩니다.">
+      <div class="slide-head">
+        <div class="kicker">Agenda</div>
+        <h2 class="s-title">도구 → 규칙 → 자동화 → <em>라이브</em></h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <ul class="blist">
+            <li data-anim><span class="idx">01</span><span>애니메이션 라이브러리 지형도
+              <small>anime.js · GSAP · manim · CSS/WAAPI — 무엇을 언제 쓰는가</small></span></li>
+            <li data-anim><span class="idx">02</span><span>레퍼런스를 토큰으로 굳히기
+              <small>컬러 · 타이포 스케일 · 스페이싱 · 모션 토큰. 취향을 규칙으로 바꾸는 단계</small></span></li>
+            <li data-anim><span class="idx">03</span><span>Claude in Chrome 으로 플로우 자동 검증
+              <small>실제 브라우저를 몰아서 구매 플로우를 클릭하고, 콘솔·네트워크를 읽고, GIF로 남긴다</small></span></li>
+            <li data-anim><span class="idx">04</span><span>라이브 시연 — 굿즈샵 + 폰 중계
+              <small>왼쪽엔 배포된 쇼핑몰, 오른쪽엔 제 스마트폰 카메라. 한 화면 안에서 동시에</small></span></li>
+          </ul>
+        </div>
+        <div class="col" style="width:420px;flex:none">
+          <div class="card grow" style="display:flex;flex-direction:column;justify-content:center;gap:18px">
+            <div style="font:700 var(--t-sm)/1 var(--font-mono);letter-spacing:.14em;color:var(--text-mute)">DEMO STACK</div>
+            <div class="code is-sm" style="border:0;background:transparent;padding:0"><span class="cm"># 배포된 실물</span>
+<span class="pr">deck</span>   → 지금 이 화면
+<span class="pr">shop</span>   → /shop  (포켓몬 굿즈샵)
+<span class="pr">phone</span>  → /live  (카메라 송출)
+
+<span class="cm"># 런타임</span>
+정적 호스팅 <span class="kw">+</span> WebRTC P2P
+서버 <span class="nu">0</span>대 · 빌드 <span class="nu">0</span>단계</div>
+            <div class="btnrow">
+              <span class="chip is-volt">No build</span>
+              <span class="chip is-aqua">No backend</span>
+              <span class="chip">Offline-safe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         03 · 도구 지형도
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-landscape"
+             data-title="도구 지형도"
+             data-chapter="PART 1 · 도구"
+             data-desc="anime.js / GSAP / manim / CSS를 축 위에 놓기"
+             data-notes="핵심 한 줄: <b>실행 시점</b>이 다릅니다. CSS·anime.js·GSAP은 사용자의 브라우저에서 즉시, manim은 내 컴퓨터에서 미리 렌더해 mp4로. 인터랙션이 필요하면 앞의 셋, 설명이 필요하면 manim.">
+      <div class="slide-head">
+        <div class="kicker">Part 1 · Landscape</div>
+        <h2 class="s-title">네 가지 도구는 <em>경쟁하지 않는다</em></h2>
+        <p class="s-sub">고르는 기준은 취향이 아니라 <span class="volt">실행 시점</span>과 <span class="volt">제어 단위</span>다.</p>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <table class="ctable">
+            <thead>
+              <tr><th>도구</th><th>실행 시점</th><th>가장 잘하는 것</th><th>비용</th></tr>
+            </thead>
+            <tbody>
+              <tr data-anim>
+                <td>CSS / WAAPI<small>브라우저 내장</small></td>
+                <td>런타임 · 컴포지터</td>
+                <td>hover, 상태 전환, 로딩 스피너<small>JS 없이 60fps가 공짜로 나오는 구간</small></td>
+                <td><span class="chip is-aqua">0 KB</span></td>
+              </tr>
+              <tr data-anim>
+                <td>anime.js v4<small>ESM · 트리셰이킹</small></td>
+                <td>런타임 · JS</td>
+                <td>스태거, SVG 라인 드로잉, 값 보간<small>선언적이고 문법이 짧다. 소품 애니메이션의 최적점</small></td>
+                <td><span class="chip is-aqua">~9 KB</span></td>
+              </tr>
+              <tr data-anim>
+                <td>GSAP 3.13<small>플러그인 생태계</small></td>
+                <td>런타임 · JS</td>
+                <td>긴 타임라인, ScrollTrigger, Flip 레이아웃 전환<small>시퀀스가 복잡해질수록 유일한 선택지가 된다</small></td>
+                <td><span class="chip">~24 KB+</span></td>
+              </tr>
+              <tr data-anim>
+                <td>manim CE<small>Python</small></td>
+                <td><span class="red">사전 렌더 → mp4</span></td>
+                <td>수식 전개, 개념 증명, 그래프 변형<small>인터랙션은 불가. 대신 설명 밀도는 압도적</small></td>
+                <td><span class="chip is-red">영상 파일</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="col" style="width:400px;flex:none">
+          <div class="card is-hi" data-anim>
+            <h4>🎯 선택 규칙</h4>
+            <p style="color:var(--text-soft)">
+              <b class="volt">상태 전환</b>이면 CSS.<br>
+              <b class="volt">한 방 연출</b>이면 anime.js.<br>
+              <b class="volt">시퀀스·스크롤</b>이면 GSAP.<br>
+              <b class="volt">설명</b>이면 manim.
+            </p>
+          </div>
+          <div class="card grow" data-anim>
+            <h4>⚠️ 흔한 실수</h4>
+            <ul class="check" style="margin-top:6px">
+              <li class="is-no"><span>모든 걸 한 라이브러리로 통일하려다 번들만 커진다</span></li>
+              <li class="is-no"><span><code class="mono">left</code>/<code class="mono">top</code>/<code class="mono">width</code>를 애니메이션해 레이아웃을 매 프레임 재계산시킨다</span></li>
+              <li><span><code class="mono">transform</code>과 <code class="mono">opacity</code>만 건드리면 GPU에서 끝난다</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         04 · anime.js 라이브
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-animejs"
+             data-title="anime.js v4 — 스태거"
+             data-chapter="PART 1 · 도구"
+             data-desc="라이브 데모: stagger 파라미터를 실시간으로 조절"
+             data-notes="슬라이더를 직접 만지세요. <b>grid + from 조합</b>이 anime.js의 진짜 무기입니다. 같은 코드로 물결·폭발·대각선이 다 나옵니다. <b>R</b>키로 재생.">
+      <div class="slide-head">
+        <div class="kicker">Part 1 · anime.js</div>
+        <h2 class="s-title">스태거는 <em>파라미터 하나</em>로 성격이 바뀐다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="demo-stage">
+            <span class="tag">Live · anime.js v4.5</span>
+            <div class="dot-grid" id="anime-grid"></div>
+          </div>
+        </div>
+        <div class="col" style="width:520px;flex:none">
+          <div class="card">
+            <div class="controls">
+              <div class="ctrl">
+                <label>grid</label>
+                <input type="range" id="an-cols" min="5" max="15" step="2" value="11">
+                <output id="an-cols-o">11×5</output>
+              </div>
+              <div class="ctrl">
+                <label>delay</label>
+                <input type="range" id="an-delay" min="10" max="160" step="5" value="55">
+                <output id="an-delay-o">55ms</output>
+              </div>
+              <div class="ctrl">
+                <label>scale</label>
+                <input type="range" id="an-scale" min="0" max="200" step="5" value="0">
+                <output id="an-scale-o">0</output>
+              </div>
+              <div class="ctrl">
+                <label>rotate</label>
+                <input type="range" id="an-rot" min="0" max="360" step="15" value="0">
+                <output id="an-rot-o">0°</output>
+              </div>
+            </div>
+            <div class="btnrow" style="margin-top:20px">
+              <button class="btn is-primary" data-an-from="center">center</button>
+              <button class="btn" data-an-from="first">first</button>
+              <button class="btn" data-an-from="last">last</button>
+              <button class="btn" data-an-from="random">random</button>
+            </div>
+          </div>
+          <div class="code is-sm grow" id="anime-code"><span class="code-label">live</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         05 · GSAP 타임라인
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-gsap"
+             data-title="GSAP — 타임라인 & 이징"
+             data-chapter="PART 1 · 도구"
+             data-desc="라이브 데모: 타임라인 스크러버 + 이징 12종 비교"
+             data-notes="트랙을 <b>드래그</b>해 보세요. 타임라인은 <code>progress</code>를 가진 하나의 객체라서, 되감기·속도조절·역재생이 전부 공짜입니다. 이게 CSS 애니메이션과의 결정적 차이입니다.">
+      <div class="slide-head">
+        <div class="kicker is-aqua">Part 1 · GSAP</div>
+        <h2 class="s-title">타임라인은 <em>스크럽 가능한 객체</em>다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="demo-stage" id="gsap-stage">
+            <span class="tag">Live · GSAP 3.13</span>
+            <div class="stage-actor" id="gsap-box"></div>
+            <div class="stage-actor" id="gsap-ball"></div>
+            <div class="stage-actor" id="gsap-bar"></div>
+            <div class="stage-actor" id="gsap-txt">TIMELINE</div>
+          </div>
+          <div style="flex:none">
+            <div class="tl-track" id="tl-track">
+              <div class="tl-fill" id="tl-fill"></div>
+              <div class="tl-head" id="tl-head"></div>
+            </div>
+            <div class="tl-marks" id="tl-marks"></div>
+            <div class="btnrow" style="margin-top:6px">
+              <button class="btn is-primary" id="tl-play">▶ 재생</button>
+              <button class="btn" id="tl-rev">◀ 역재생</button>
+              <button class="btn" id="tl-slow">0.25×</button>
+              <span class="chip is-aqua" id="tl-readout">progress 0.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="col" style="width:520px;flex:none">
+          <div class="card">
+            <h4 style="font-size:var(--t-md)">이징 — 클릭해서 적용</h4>
+            <div class="ease-grid" id="ease-grid"></div>
+          </div>
+          <div class="code is-sm grow"><span class="code-label">gsap</span><span class="kw">const</span> tl = gsap.<span class="fn">timeline</span>({ <span class="pr">defaults</span>: { <span class="pr">duration</span>: <span class="nu">.6</span> } });
+
+tl.<span class="fn">to</span>(box,  { <span class="pr">x</span>: <span class="nu">420</span>, <span class="pr">rotate</span>: <span class="nu">180</span>, <span class="pr">ease</span>: <span class="st">'power3.out'</span> })
+  .<span class="fn">to</span>(ball, { <span class="pr">x</span>: <span class="nu">520</span>, <span class="pr">ease</span>: <span class="st">'bounce.out'</span> }, <span class="st">'&lt;0.1'</span>)
+  .<span class="fn">to</span>(bar,  { <span class="pr">scaleX</span>: <span class="nu">9</span>, <span class="pr">transformOrigin</span>: <span class="st">'left'</span> }, <span class="st">'&lt;'</span>)
+  .<span class="fn">to</span>(txt,  { <span class="pr">text</span>: <span class="st">'SCRUBBABLE'</span> }, <span class="st">'-=0.3'</span>);
+
+<span class="cm">// 여기서부터가 CSS로는 불가능한 영역</span>
+tl.<span class="fn">progress</span>(<span class="nu">0.42</span>);   <span class="cm">// 임의 지점으로 점프</span>
+tl.<span class="fn">timeScale</span>(<span class="nu">0.25</span>); <span class="cm">// 느리게</span>
+tl.<span class="fn">reverse</span>();        <span class="cm">// 역재생</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         06 · GSAP Flip
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-flip"
+             data-title="GSAP Flip — 레이아웃 전환"
+             data-chapter="PART 1 · 도구"
+             data-desc="라이브 데모: 그리드 ↔ 상세 레이아웃을 연결"
+             data-notes="카드를 <b>클릭</b>하세요. DOM을 원하는 최종 상태로 그냥 바꾸고 <code>Flip.from()</code>에게 맡기면, 좌표 계산 없이 그 사이를 이어줍니다. 뒤에 나올 굿즈샵의 상품 상세가 정확히 이 기법입니다.">
+      <div class="slide-head">
+        <div class="kicker is-aqua">Part 1 · GSAP Flip</div>
+        <h2 class="s-title">"어떻게 움직일지" 대신 <em>"어디로 갈지"</em>만 쓴다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="demo-stage">
+            <span class="tag">Live · Flip plugin — 카드를 클릭</span>
+            <div class="flip-board" id="flip-board">
+              <div class="flip-grid" id="flip-grid"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col" style="width:500px;flex:none">
+          <div class="code is-sm"><span class="code-label">flip</span><span class="cm">// 1. 현재 상태를 찍는다</span>
+<span class="kw">const</span> state = Flip.<span class="fn">getState</span>(<span class="st">'.flip-item'</span>);
+
+<span class="cm">// 2. DOM을 최종 모습으로 그냥 바꾼다</span>
+board.classList.<span class="fn">toggle</span>(<span class="st">'is-detail'</span>);
+card.classList.<span class="fn">add</span>(<span class="st">'is-hero'</span>);
+
+<span class="cm">// 3. 사이를 이어달라고 한다</span>
+Flip.<span class="fn">from</span>(state, {
+  <span class="pr">duration</span>: <span class="nu">.62</span>,
+  <span class="pr">ease</span>: <span class="st">'power2.inOut'</span>,
+  <span class="pr">absolute</span>: <span class="kw">true</span>,
+  <span class="pr">stagger</span>: <span class="nu">.03</span>
+});</div>
+          <div class="card grow" data-anim>
+            <h4>왜 중요한가</h4>
+            <p>그리드 → 상세로 넘어갈 때 <b class="volt">같은 물건이 같은 물건임을</b> 눈이 따라갈 수 있다.
+            페이지가 갈아끼워지는 게 아니라 공간이 재배치되는 것으로 읽힌다.<br><br>
+            수동으로 하면 두 좌표를 재고 <code class="mono">position:fixed</code>로 복제본을 띄우고… 60줄.
+            Flip은 <b class="volt">3줄</b>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         07 · manim
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-manim"
+             data-title="manim — 설명하는 영상"
+             data-chapter="PART 1 · 도구"
+             data-desc="Python 코드 + 동일 결과의 웹 재현"
+             data-notes="manim은 <b>사전 렌더</b>라 이 슬라이드에 mp4로 들어옵니다. 지금 보시는 건 같은 씬을 SVG로 재현한 것 — 발표장에서 파일 없이도 돌아가게 하려고요. <b>Create → Write → Transform</b> 3단계가 manim 문법의 전부입니다.">
+      <div class="slide-head">
+        <div class="kicker is-grape">Part 1 · manim CE</div>
+        <h2 class="s-title">움직임이 <em>설명</em>이 되는 순간</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col" style="width:640px;flex:none">
+          <div class="code is-sm grow"><span class="code-label">scene.py</span><span class="kw">from</span> manim <span class="kw">import</span> *
+
+<span class="kw">class</span> <span class="fn">EasingScene</span>(Scene):
+    <span class="kw">def</span> <span class="fn">construct</span>(self):
+        axes = <span class="fn">Axes</span>(x_range=[<span class="nu">0</span>, <span class="nu">1</span>, <span class="nu">.25</span>],
+                    y_range=[<span class="nu">0</span>, <span class="nu">1</span>, <span class="nu">.25</span>])
+        label = <span class="fn">MathTex</span>(<span class="st">r"f(t) = t^3"</span>)
+
+        <span class="cm"># ① 축과 곡선을 "그려내며" 등장</span>
+        self.<span class="fn">play</span>(<span class="fn">Create</span>(axes), <span class="pr">run_time</span>=<span class="nu">1.2</span>)
+        curve = axes.<span class="fn">plot</span>(<span class="kw">lambda</span> t: t**<span class="nu">3</span>, <span class="pr">color</span>=TEAL)
+        self.<span class="fn">play</span>(<span class="fn">Create</span>(curve))
+
+        <span class="cm"># ② 수식을 손글씨처럼 써 내려감</span>
+        self.<span class="fn">play</span>(<span class="fn">Write</span>(label))
+
+        <span class="cm"># ③ 다른 수식으로 "변형" — manim의 핵심</span>
+        target = axes.<span class="fn">plot</span>(<span class="kw">lambda</span> t: t**<span class="nu">.4</span>, <span class="pr">color</span>=YELLOW)
+        self.<span class="fn">play</span>(<span class="fn">Transform</span>(curve, target),
+                  <span class="fn">Transform</span>(label, <span class="fn">MathTex</span>(<span class="st">r"f(t)=t^{0.4}"</span>)))
+        self.<span class="fn">wait</span>()
+
+<span class="cm"># $ manim -pqh scene.py EasingScene  →  mp4</span></div>
+          <div class="btnrow" style="flex:none">
+            <button class="btn is-primary" id="mn-play">▶ 씬 재생</button>
+            <span class="chip is-grape">① Create</span>
+            <span class="chip is-grape">② Write</span>
+            <span class="chip is-grape">③ Transform</span>
+          </div>
+        </div>
+        <div class="col grow">
+          <div class="demo-stage">
+            <span class="tag">웹 재현 · 같은 씬을 SVG로</span>
+            <div class="manim-canvas" id="manim-canvas"></div>
+          </div>
+          <div class="card" style="flex:none;padding:18px 22px">
+            <p><b class="volt">실전 규칙</b> — manim은 “가속 곡선이 왜 저렇게 생겼는지” 같이
+            <b>정지 화면으로는 설명이 안 되는 것</b>에만 쓴다. UI 모션에 manim을 쓰면 수정 한 번에 렌더 5분이다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         08 · 디자인 레퍼런스 → 토큰
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-tokens"
+             data-title="레퍼런스 → 디자인 토큰"
+             data-chapter="PART 2 · 규칙"
+             data-desc="취향을 파일 하나로 굳히기 (tokens.css)"
+             data-notes="이 팔레트·스케일은 <b>지금 이 덱과 굿즈샵이 실제로 쓰는 값</b>입니다. 파일 하나 고치면 두 앱이 같이 바뀝니다. 레퍼런스를 모으는 것까지는 누구나 하고, <b>토큰으로 굳히는 단계</b>에서 갈립니다.">
+      <div class="slide-head">
+        <div class="kicker">Part 2 · Design Tokens</div>
+        <h2 class="s-title">레퍼런스는 <em>토큰이 되어야</em> 자산이 된다</h2>
+        <p class="s-sub">핀터레스트 보드는 자산이 아니다. <span class="mono volt">tokens.css</span> 는 자산이다.</p>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="card">
+            <h4>🎨 컬러 — 브랜드 3색 + 중립 10단</h4>
+            <div class="swatches" id="swatches"></div>
+          </div>
+          <div class="grid g-2 grow">
+            <div class="card">
+              <h4>🔤 타이포 스케일 — 1.25 모듈러</h4>
+              <div class="typescale" id="typescale"></div>
+            </div>
+            <div class="card">
+              <h4>📐 스페이싱 — 4px 배수</h4>
+              <div class="spacing-row" id="spacing-row"></div>
+              <p style="margin-top:14px;font-size:var(--t-sm)">
+                4의 배수만 쓰면 <b class="volt">눈대중이 사라진다</b>. 13px과 14px 사이에서 고민하는 시간이 0이 된다.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col" style="width:480px;flex:none">
+          <div class="code is-sm grow"><span class="code-label">tokens.css</span><span class="cm">/* 모션도 토큰이다 — 이게 핵심 */</span>
+<span class="pr">:root</span> {
+  <span class="cm">/* 거리·크기에 비례해 고른다 */</span>
+  <span class="kw">--d-instant</span>: <span class="nu">90ms</span>;   <span class="cm">/* 피드백 */</span>
+  <span class="kw">--d-fast</span>:    <span class="nu">160ms</span>;  <span class="cm">/* hover  */</span>
+  <span class="kw">--d-base</span>:    <span class="nu">260ms</span>;  <span class="cm">/* 전환   */</span>
+  <span class="kw">--d-slow</span>:    <span class="nu">420ms</span>;  <span class="cm">/* 드로어 */</span>
+  <span class="kw">--d-story</span>:   <span class="nu">720ms</span>;  <span class="cm">/* 연출   */</span>
+
+  <span class="cm">/* 진입은 감속, 이탈은 가속 */</span>
+  <span class="kw">--e-out</span>:    <span class="fn">cubic-bezier</span>(.22, 1, .36, 1);
+  <span class="kw">--e-in</span>:     <span class="fn">cubic-bezier</span>(.55, 0, 1, .45);
+  <span class="kw">--e-inout</span>:  <span class="fn">cubic-bezier</span>(.65, 0, .35, 1);
+  <span class="kw">--e-spring</span>: <span class="fn">cubic-bezier</span>(.34, 1.56, .64, 1);
+}</div>
+          <div class="card" style="flex:none">
+            <h4>왜 모션까지 토큰인가</h4>
+            <p>duration을 매번 손으로 고르면 같은 앱 안에서
+              200ms · 250ms · 300ms 가 뒤섞인다. 사용자는 이유를 못 대지만
+              <b class="volt">“싸구려 같다”</b>고 느낀다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         09 · 모션 원칙 A/B
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-motion"
+             data-title="모션 원칙 — A/B로 보기"
+             data-chapter="PART 2 · 규칙"
+             data-desc="같은 이동, 다른 duration/easing. 나란히 재생"
+             data-notes="말로 설명하지 말고 <b>동시에 돌려서</b> 보여주세요. 위가 좋은 예, 아래가 나쁜 예. 특히 3번 <b>linear 이징</b>은 한 번 보면 다시는 안 쓰게 됩니다. <b>R</b>키로 반복 재생.">
+      <div class="slide-head">
+        <div class="kicker">Part 2 · Motion</div>
+        <h2 class="s-title">규칙 4개면 <em>90%는 해결</em>된다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="card grow" id="ab-host" style="display:flex;flex-direction:column;justify-content:center"></div>
+          <button class="btn is-primary" id="ab-play" style="flex:none;align-self:flex-start">▶ 동시 재생 (R)</button>
+        </div>
+        <div class="col" style="width:460px;flex:none">
+          <div class="card grow">
+            <h4>체크리스트</h4>
+            <ul class="check" style="margin-top:12px">
+              <li><b>150–400ms</b>가 UI 모션의 90%. 500ms 넘어가면 “느리다”가 아니라 “고장났나?”가 된다</li>
+              <li><b>거리에 비례</b>해 duration을 늘린다. 토스트 8px과 드로어 400px이 같은 260ms일 수 없다</li>
+              <li><b>ease-out으로 등장</b>, ease-in으로 퇴장. 들어올 땐 빠르게 와서 부드럽게 멈춘다</li>
+              <li><b>linear 금지</b>(단, 회전 스피너·프로그레스는 예외)</li>
+              <li><b>transform / opacity</b> 만. width·top·margin은 레이아웃을 다시 계산시킨다</li>
+              <li><b>reduced-motion</b> 존중 — 이 덱도 켜면 즉시 정지 화면으로 바뀐다</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         10 · Claude in Chrome 플로우
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-chrome"
+             data-title="Claude in Chrome — 플로우 자동화"
+             data-chapter="PART 3 · 자동화"
+             data-desc="실제 브라우저를 몰아 구매 플로우를 검증하고 GIF로 남긴다"
+             data-notes="여기서 강조할 것: 이건 <b>스크린샷을 찍는 로봇이 아니라 화면을 읽고 판단하는 에이전트</b>입니다. 오른쪽 파이프라인은 실제로 이 굿즈샵을 검증할 때 돌린 순서 그대로입니다.">
+      <div class="slide-head">
+        <div class="kicker is-aqua">Part 3 · Automation</div>
+        <h2 class="s-title">만든 플로우를 <em>사람 대신 클릭</em>하게 한다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="demo-stage">
+            <span class="tag">파이프라인 — 자동 재생</span>
+            <div class="flow" id="chrome-flow"></div>
+          </div>
+        </div>
+        <div class="col" style="width:520px;flex:none">
+          <div class="code is-sm"><span class="code-label">agent loop</span><span class="cm">// 굿즈샵 구매 플로우 회귀 검증</span>
+<span class="fn">navigate</span>(<span class="st">'/shop/'</span>)
+<span class="fn">find</span>(<span class="st">'피카츄 플러시'</span>) → <span class="fn">computer.click</span>()
+<span class="fn">form_input</span>({ <span class="pr">size</span>: <span class="st">'L'</span>, <span class="pr">qty</span>: <span class="nu">2</span> })
+<span class="fn">computer.click</span>(<span class="st">'장바구니 담기'</span>)
+<span class="fn">read_console_messages</span>({ <span class="pr">pattern</span>: <span class="st">'error|warn'</span> })
+<span class="fn">read_network_requests</span>()      <span class="cm">// 4xx/5xx 확인</span>
+<span class="fn">computer.click</span>(<span class="st">'결제하기'</span>) → <span class="fn">get_page_text</span>()
+<span class="fn">assert</span>(text.<span class="fn">includes</span>(<span class="st">'주문이 완료'</span>))
+<span class="fn">gif_creator</span>(<span class="st">'checkout_flow.gif'</span>)  <span class="cm">// 증거 남기기</span></div>
+          <div class="grid g-2" style="flex:none">
+            <div class="card" style="padding:20px 22px">
+              <h4 style="font-size:var(--t-md)">✅ 잘 맞는 일</h4>
+              <p style="font-size:var(--t-sm)">멀티스텝 폼, 로그인 뒤 화면, 시각 회귀, “버튼이 안 눌린다”류 재현</p>
+            </div>
+            <div class="card" style="padding:20px 22px">
+              <h4 style="font-size:var(--t-md)">🚫 안 맞는 일</h4>
+              <p style="font-size:var(--t-sm)">밀리초 단위 성능 측정, 대량 반복 크롤링, 결제 실거래</p>
+            </div>
+          </div>
+          <div class="card" style="flex:none;border-color:rgba(53,210,196,.4)">
+            <p><b class="aqua">실제 성과</b> — 이 덱을 만들면서 굿즈샵 체크아웃에서
+            <span class="mono">qty</span> 가 문자열로 합산되던 버그를 사람이 아니라
+            <b>이 루프가 먼저</b> 잡았다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         11 · 아키텍처
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-arch"
+             data-title="라이브 시연 아키텍처"
+             data-chapter="PART 4 · 라이브"
+             data-desc="서버 0대로 폰 카메라를 슬라이드에 띄우는 법"
+             data-notes="핵심: <b>영상은 서버를 거치지 않습니다.</b> 시그널링(전화 연결) 때만 공용 서버를 쓰고, 붙고 나면 폰↔노트북 P2P 직결입니다. 그래서 정적 호스팅만으로 라이브 중계가 됩니다.">
+      <div class="slide-head">
+        <div class="kicker is-red">Part 4 · Architecture</div>
+        <h2 class="s-title">서버 <em>0대</em>로 폰 카메라를 슬라이드에 띄운다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="demo-stage">
+            <span class="tag">WebRTC P2P — 패킷 흐름</span>
+            <div class="flow" id="arch-flow"></div>
+          </div>
+        </div>
+        <div class="col" style="width:480px;flex:none">
+          <div class="card">
+            <h4>연결 순서</h4>
+            <ul class="blist" style="gap:12px;margin-top:10px">
+              <li><span class="idx">01</span><span style="font-size:var(--t-md)">슬라이드가 방 코드를 만든다 <small><span class="mono">poke-XXXX</span> — QR로 표시</small></span></li>
+              <li><span class="idx">02</span><span style="font-size:var(--t-md)">폰이 QR을 찍고 카메라를 연다 <small>HTTPS라서 권한 요청이 바로 뜬다</small></span></li>
+              <li><span class="idx">03</span><span style="font-size:var(--t-md)">시그널링 서버가 둘을 소개시킨다 <small>여기까지만 서버가 관여한다</small></span></li>
+              <li><span class="idx">04</span><span style="font-size:var(--t-md)">영상은 P2P 직결 <small>폰 LTE ↔ 노트북. 발표장 와이파이가 죽어도 산다</small></span></li>
+            </ul>
+          </div>
+          <div class="card grow" style="border-color:rgba(238,21,21,.35)">
+            <h4>⚡ 발표 리스크 대응</h4>
+            <ul class="check" style="margin-top:10px">
+              <li>폰은 <b>LTE/5G</b>로 — 행사장 와이파이를 신뢰하지 않는다</li>
+              <li>카메라 권한은 <b>발표 전에 미리</b> 허용해 둔다</li>
+              <li>연결 실패 시 <b>테스트 패턴 송출</b>로 자동 폴백 (데모가 멈추지 않는다)</li>
+              <li>폰 화면의 <b>◀ ▶ 버튼</b>이 그대로 슬라이드 리모컨</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         12 · 라이브 시연 ① 굿즈샵 풀스크린
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide is-flush" id="s-demo-shop"
+             data-title="라이브 시연 ① 포켓몬 굿즈샵"
+             data-chapter="PART 4 · 라이브"
+             data-desc="배포된 실물 웹앱을 iframe으로 직접 조작"
+             data-notes="슬라이드를 벗어나지 않고 <b>실물 앱</b>을 만집니다. 보여줄 순서: ① 카테고리 필터(FLIP 리플로우) → ② 상품 클릭(Flip 확장) → ③ 장바구니 드로어 → ④ 체크아웃 3스텝 → ⑤ 주문 완료 연출. <b>F</b>키로 전체화면.">
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column">
+        <div class="frame-bar">
+          <div class="tl-dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+          <div class="url" id="shop-url">…/shop/</div>
+          <span class="live-pill"><i></i>LIVE · 실제 배포본</span>
+          <button class="btn is-ghost" id="shop-reload" style="padding:5px 12px;font-size:11px">↻ 초기화</button>
+          <button class="btn is-ghost" id="shop-open" style="padding:5px 12px;font-size:11px">↗ 새 탭</button>
+        </div>
+        <iframe id="shop-frame-full" data-src="shop/index.html" title="포켓몬 굿즈샵"
+                style="flex:1;width:100%;border:0;background:#fff"
+                allow="clipboard-write"></iframe>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         13 · 라이브 시연 ② 반반 (웹 + 폰 중계)
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-demo-split"
+             data-title="라이브 시연 ② 웹 + 스마트폰 중계"
+             data-chapter="PART 4 · 라이브"
+             data-desc="반반 화면 — 왼쪽 실물 웹, 오른쪽 폰 카메라 실시간"
+             data-notes="오른쪽 QR을 폰으로 찍으면 즉시 붙습니다. 폰으로 <b>실물 굿즈를 비추면서</b> 왼쪽 화면의 상품 페이지와 나란히 보여주는 게 이 슬라이드의 목적입니다. 폰 하단 <b>◀ ▶</b>로 슬라이드도 넘길 수 있습니다.">
+      <div class="slide-head" style="margin-bottom:22px">
+        <div class="kicker is-red">Part 4 · Live Demo</div>
+        <h2 class="s-title" style="font-size:var(--t-3xl)">웹과 실물을 <em>한 화면에서</em> 나란히</h2>
+      </div>
+      <div class="split">
+        <div class="split-pane">
+          <div class="pane-head">
+            <h4><span class="n">1</span> 포켓몬 굿즈샵 <span class="chip is-volt">배포본</span></h4>
+            <button class="btn is-ghost" id="split-reload" style="padding:6px 14px;font-size:12px">↻ 초기화</button>
+          </div>
+          <div class="demo-frame grow" style="display:flex;flex-direction:column">
+            <iframe id="shop-frame-split" data-src="shop/index.html?compact=1" title="포켓몬 굿즈샵 (반반)"
+                    style="flex:1;width:100%;border:0;background:#fff"></iframe>
+          </div>
+        </div>
+
+        <div class="split-pane">
+          <div class="pane-head">
+            <h4><span class="n">2</span> 스마트폰 실시간 중계 <span class="chip is-red">WebRTC</span></h4>
+            <div class="btnrow">
+              <button class="btn is-ghost" id="relay-new" style="padding:6px 14px;font-size:12px">↻ 새 코드</button>
+              <button class="btn is-ghost" id="relay-mirror" style="padding:6px 14px;font-size:12px">⇋ 좌우반전</button>
+            </div>
+          </div>
+          <div class="relay-wrap" id="relay-wrap">
+            <div class="relay-status is-wait" id="relay-status"><i></i><span>대기 중</span></div>
+            <video id="relay-video" class="is-hidden" autoplay playsinline muted></video>
+            <div class="relay-empty" id="relay-empty">
+              <div class="qr" id="relay-qr"></div>
+              <div class="code" id="relay-code">····</div>
+              <p class="hint" id="relay-hint">폰 카메라로 QR을 찍으면<br>이 자리에 실시간 영상이 뜹니다</p>
+            </div>
+          </div>
+          <div class="metric-row">
+            <div class="metric"><b id="m-res">—</b><span>해상도</span></div>
+            <div class="metric"><b id="m-fps">—</b><span>FPS</span></div>
+            <div class="metric"><b id="m-rtt">—</b><span>지연</span></div>
+            <div class="metric"><b id="m-mode">P2P</b><span>경로</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         14 · 성능 / 접근성
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-perf"
+             data-title="성능과 접근성"
+             data-chapter="PART 5 · 마감"
+             data-desc="60fps를 지키는 규칙과 모션 접근성"
+             data-notes="오른쪽 프레임 그래프는 <b>지금 이 순간 실제 측정값</b>입니다(requestAnimationFrame 간격). 빨간 막대가 16.7ms를 넘긴 프레임. 여기서 라이브로 창을 흔들어 드롭을 만들어 보여줘도 좋습니다.">
+      <div class="slide-head">
+        <div class="kicker">Part 5 · Quality</div>
+        <h2 class="s-title">멋있는 것보다 <em>안 끊기는 것</em>이 먼저다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="grid g-2">
+            <div class="card">
+              <h4>🚀 60fps 규칙</h4>
+              <ul class="check" style="margin-top:12px">
+                <li><b>transform / opacity</b> 만 애니메이션한다</li>
+                <li>애니메이션 <b>직전에만</b> <code class="mono">will-change</code>, 끝나면 제거</li>
+                <li>박스 그림자 대신 <b>가짜 그림자 레이어</b>를 opacity로</li>
+                <li>화면 밖 애니메이션은 <b>정지</b>시킨다(IntersectionObserver)</li>
+                <li>iframe 데모는 <b>해당 슬라이드에서만</b> 로드한다</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>♿ 모션 접근성</h4>
+              <ul class="check" style="margin-top:12px">
+                <li><code class="mono">prefers-reduced-motion</code> 을 CSS와 JS <b>양쪽에서</b> 분기</li>
+                <li>패럴랙스·자동 캐러셀·번쩍임은 <b>가장 먼저</b> 끈다</li>
+                <li>모션을 껐을 때도 <b>정보는 100% 전달</b>되어야 한다</li>
+                <li>포커스 링을 애니메이션으로 <b>가리지 않는다</b></li>
+                <li>초당 3회 이상 <b>번쩍임 금지</b>(광과민성 발작)</li>
+              </ul>
+              <div class="btnrow" style="margin-top:16px">
+                <button class="btn" id="rm-toggle">모션 감소 시뮬레이션</button>
+                <span class="chip" id="rm-state">현재: 켜짐</span>
+              </div>
+            </div>
+          </div>
+          <div class="card grow" style="flex:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h4 style="margin:0;font-size:var(--t-md)">프레임 타이밍 — 실시간 측정</h4>
+              <span class="chip is-aqua" id="fps-now">— fps</span>
+            </div>
+            <div class="fps-meter" id="fps-meter"></div>
+            <p style="margin-top:10px;font-size:var(--t-xs)">막대 하나 = 한 프레임. <span class="red">빨강</span> = 16.7ms 초과(드롭)</p>
+          </div>
+        </div>
+        <div class="col" style="width:420px;flex:none">
+          <div class="code is-sm grow"><span class="code-label">reduced motion</span><span class="cm">// CSS만으로는 부족하다.</span>
+<span class="cm">// JS 애니메이션도 같이 꺼야 한다.</span>
+<span class="kw">const</span> reduce = <span class="fn">matchMedia</span>(
+  <span class="st">'(prefers-reduced-motion: reduce)'</span>
+);
+
+<span class="kw">function</span> <span class="fn">apply</span>() {
+  <span class="kw">if</span> (reduce.matches) {
+    gsap.<span class="fn">globalTimeline</span>.<span class="fn">timeScale</span>(<span class="nu">1e3</span>);
+    deck.transitions = <span class="st">'none'</span>;
+  } <span class="kw">else</span> {
+    gsap.<span class="fn">globalTimeline</span>.<span class="fn">timeScale</span>(<span class="nu">1</span>);
+  }
+}
+reduce.<span class="fn">addEventListener</span>(<span class="st">'change'</span>, apply);
+<span class="fn">apply</span>();</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         15 · 제작 워크플로우
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-workflow"
+             data-title="이 덱을 만든 과정"
+             data-chapter="PART 5 · 마감"
+             data-desc="토큰 → 컴포넌트 → 모션 → 자동검증 → 배포"
+             data-notes="여기서 솔직하게: 시간의 대부분은 <b>애니메이션이 아니라 토큰과 구조</b>에 썼습니다. 규칙이 잡히면 모션은 마지막 10%에 얹는 겁니다.">
+      <div class="slide-head">
+        <div class="kicker">Part 5 · Workflow</div>
+        <h2 class="s-title">순서를 지키면 <em>고쳐 쓰기</em>가 쉬워진다</h2>
+      </div>
+      <div class="slide-body">
+        <div class="col grow">
+          <div class="demo-stage">
+            <span class="tag">제작 파이프라인</span>
+            <div class="flow" id="work-flow"></div>
+          </div>
+        </div>
+        <div class="col" style="width:500px;flex:none">
+          <div class="card grow">
+            <h4>배포 구성</h4>
+            <div class="code is-sm" style="margin-top:12px;border:0;background:var(--bg-sunken)">slide/
+├─ <span class="pr">index.html</span>        <span class="cm"># 덱</span>
+├─ assets/
+│  ├─ css/<span class="pr">tokens.css</span>  <span class="cm"># 공유 토큰</span>
+│  ├─ css/<span class="pr">deck.css</span>
+│  ├─ js/<span class="pr">deck.js</span>      <span class="cm"># 슬라이드 엔진</span>
+│  ├─ js/<span class="pr">slides.js</span>    <span class="cm"># 슬라이드별 모션</span>
+│  ├─ js/<span class="pr">live.js</span>      <span class="cm"># WebRTC 수신</span>
+│  └─ vendor/          <span class="cm"># gsap·anime·peerjs</span>
+├─ shop/               <span class="cm"># 포켓몬 굿즈샵</span>
+├─ live/               <span class="cm"># 폰 송출 페이지</span>
+└─ docs/<span class="pr">OUTLINE.md</span>     <span class="cm"># 슬라이드 개요</span>
+
+<span class="cm"># 빌드 없음 · 정적 파일만 · GitHub Pages</span></div>
+            <p style="margin-top:16px">
+              <b class="volt">벤더 라이브러리를 로컬에 둔 이유</b> — 발표장에서 CDN이 막히거나 느려도
+              덱은 무조건 뜬다. 네트워크가 필요한 건 <b>폰 중계 하나</b>뿐이고, 그건 폰의 LTE가 담당한다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         16 · 아웃트로
+    ═══════════════════════════════════════════════════════════════════ -->
+    <section class="slide" id="s-outro"
+             data-title="마무리"
+             data-chapter="OUTRO"
+             data-desc="한 줄 요약 + 링크"
+             data-notes="마무리 한마디: “애니메이션은 장식이 아니라 <b>상태 변화의 설명</b>이다.” QR은 이 덱 자체 주소입니다. 질문 받겠습니다.">
+      <div>
+        <div class="kicker" style="justify-content:center;display:flex">Thank you</div>
+        <h2 class="cover-title" style="text-align:center">
+          <span class="line"><span class="word">모션은</span> <span class="word hl">장식이</span> <span class="word">아니라</span></span>
+          <span class="line"><span class="word">상태</span> <span class="word">변화의</span> <span class="word">설명이다</span></span>
+        </h2>
+        <p class="s-sub" style="margin:32px auto 0;text-align:center;max-width:52ch">
+          잘 만든 모션은 “예쁘다”가 아니라 <b class="volt">“무슨 일이 일어났는지 알겠다”</b>는 반응을 만든다.
+        </p>
+        <div style="margin-top:48px;display:flex;gap:56px;justify-content:center;align-items:center">
+          <div>
+            <div class="qr-outro" id="outro-qr"></div>
+            <p style="text-align:center;margin-top:12px;font:600 var(--t-sm) var(--font-mono);color:var(--text-mute)">이 덱 · 굿즈샵 전체</p>
+          </div>
+          <div style="text-align:left;display:flex;flex-direction:column;gap:14px">
+            <span class="chip is-volt">anime.js — animejs.com</span>
+            <span class="chip is-aqua">GSAP — gsap.com/docs</span>
+            <span class="chip is-grape">manim — docs.manim.community</span>
+            <span class="chip is-red">WebRTC — peerjs.com</span>
+            <span class="chip">Claude in Chrome</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 크롬 -->
+    <div id="brandmark"><span class="mini-ball"></span><span>POKÉ GOODS · Motion Deck</span></div>
+    <div id="hud">
+      <span class="chapter" id="hud-chapter">INTRO</span>
+      <span class="dot"></span>
+      <span class="page"><b id="hud-now">1</b> / <span id="hud-total">16</span></span>
+    </div>
+  </main>
+</div>
+
+<!-- 오버뷰 -->
+<div id="overview">
+  <h2>전체 슬라이드 <kbd>O</kbd> 로 닫기 · 클릭해서 이동</h2>
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<!-- 발표자 노트 -->
+<div id="notes"></div>
+
+<!-- 도움말 -->
+<div class="overlay" id="help">
+  <div class="panel">
+    <h3>키보드 단축키</h3>
+    <dl class="keymap">
+      <dt><kbd>→</kbd> <kbd>Space</kbd></dt><dd>다음 슬라이드</dd>
+      <dt><kbd>←</kbd></dt><dd>이전 슬라이드</dd>
+      <dt><kbd>O</kbd></dt><dd>전체 슬라이드 보기</dd>
+      <dt><kbd>N</kbd></dt><dd>발표자 노트 토글</dd>
+      <dt><kbd>R</kbd></dt><dd>현재 슬라이드 애니메이션 다시 재생</dd>
+      <dt><kbd>F</kbd></dt><dd>전체화면</dd>
+      <dt><kbd>B</kbd></dt><dd>화면 블랙아웃</dd>
+      <dt><kbd>?</kbd></dt><dd>이 도움말</dd>
+      <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>처음 / 마지막</dd>
+    </dl>
+    <p style="margin:24px 0 0;color:var(--text-mute);font-size:var(--t-sm)">
+      폰으로 QR을 찍으면 <b>◀ ▶ 버튼이 리모컨</b>이 됩니다. 슬라이드 좌우 끝 클릭·스와이프도 동작합니다.
+    </p>
+  </div>
+</div>
+
+<div id="blackout"></div>
+<div id="rotate-hint"><div>이 덱은 가로 화면에 맞춰 만들어졌습니다.<br>기기를 가로로 돌려 주세요. 📱↻</div></div>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/Flip.min.js"></script>
+<script src="assets/vendor/TextPlugin.min.js"></script>
+<script src="assets/vendor/MotionPathPlugin.min.js"></script>
+<script src="assets/vendor/anime.umd.min.js"></script>
+<script src="assets/vendor/peerjs.min.js"></script>
+<script src="assets/vendor/qrcode.min.js"></script>
+<script src="assets/js/goods.js"></script>
+<script src="assets/js/deck.js"></script>
+<script src="assets/js/slides.js"></script>
+<script src="assets/js/live.js"></script>
+<script>Deck.boot();</script>
+</body>
+</html>
