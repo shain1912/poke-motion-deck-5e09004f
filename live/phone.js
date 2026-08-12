@@ -11,6 +11,21 @@
   var PREFIX   = 'pokeslide-';
   var ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+  /* ICE 서버 — 뷰어(assets/js/live.js)와 반드시 같은 목록을 쓴다.
+     폰 LTE ↔ 노트북 와이파이는 서로 다른 NAT 뒤라 STUN 만으로는 거의 안 붙는다.
+     TURN 릴레이와 UDP 차단망용 TCP/443 경로를 함께 넣는다. */
+  var ICE_CONFIG = {
+    iceServers: [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+      { urls: 'turn:openrelay.metered.ca:80',                 username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443',                username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443?transport=tcp',  username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
+      { urls: 'turn:us-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' }
+    ],
+    iceCandidatePoolSize: 4
+  };
+
   /* --- DOM -------------------------------------------------------------- */
   var el = {
     status:    document.getElementById('p-status'),
@@ -368,13 +383,24 @@
     if (S.pcWatched) return;
     S.pcWatched = true;
 
+    /* 'checking' 에서 오래 머무르면 ICE 가 조용히 실패하는 중일 때가 많다.
+       WebRTC 가 'failed' 를 내기까지 30초 넘게 걸리므로 먼저 상황을 알려 준다. */
+    var stuck = setTimeout(function () {
+      if (S.call === call && !S.live) {
+        say('경로를 찾는 중입니다. 20초 넘게 이 상태면 폰을 <b>LTE/5G</b>로 바꾸고 ' +
+            '<b>↻ 재연결</b>을 눌러 보세요.');
+      }
+    }, 12000);
+
     var onState = function () {
       if (S.call !== call) return;
       var st = pc.iceConnectionState;
       if (st === 'connected' || st === 'completed') {
+        clearTimeout(stuck);
         S.live = true;
         setStatus('is-live', '송출 중');
       } else if (st === 'failed') {
+        clearTimeout(stuck);
         S.live = false;
         setStatus('is-err', '연결 실패');
         say('P2P 연결에 실패했습니다. 폰을 <b>LTE/5G</b>로 바꾸고 <b>↻ 재연결</b>을 눌러 보세요.', true);
@@ -420,7 +446,7 @@
 
     var peer;
     try {
-      peer = new Peer(null, { debug: 0 });
+      peer = new Peer(null, { debug: 0, config: ICE_CONFIG });
     } catch (e) {
       console.error('[phone] Peer 생성 실패', e);
       setStatus('is-err', '중계 불가');

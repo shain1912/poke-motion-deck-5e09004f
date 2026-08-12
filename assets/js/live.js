@@ -27,6 +27,23 @@ window.Live = (function () {
   var idRetry     = 0;
   var started     = false;
   var destroyed   = false;
+  var mediaLive   = false;     /* 실제로 프레임이 도착했는가 */
+
+  /* ICE 서버 — PeerJS 기본값에 의존하지 않고 직접 지정한다.
+     폰(LTE/5G)과 노트북(사내·행사장 와이파이)은 서로 다른 NAT 뒤에 있어서
+     STUN 만으로는 거의 붙지 않는다. 릴레이(TURN)를 반드시 끼워야 하고,
+     UDP 가 막힌 망을 대비해 TCP/443 경로도 함께 넣는다. */
+  var ICE_CONFIG = {
+    iceServers: [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+      { urls: 'turn:openrelay.metered.ca:80',                 username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443',                username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443?transport=tcp',  username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' },
+      { urls: 'turn:us-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' }
+    ],
+    iceCandidatePoolSize: 4
+  };
 
   function $(sel) { return document.querySelector(sel); }
 
@@ -133,18 +150,54 @@ window.Live = (function () {
     resetMetrics();
   }
 
-  function showLive(stream) {
+  /* SDP 교환이 끝나면 stream 이벤트가 먼저 오지만, 그 시점엔 아직 ICE 협상 중이라
+     프레임이 한 장도 안 온다. 여기서 LIVE 라고 띄우면 "검은 화면인데 LIVE" 가 된다.
+     그래서 화면만 붙여 두고, 실제 프레임이 도착했을 때 markLive() 로 승격한다. */
+  function attachStream(stream) {
     var video = $('#relay-video');
     var empty = $('#relay-empty');
     if (!video) return;
+    mediaLive = false;
     video.srcObject = stream;
     video.classList.remove('is-hidden');
     applyMirror();
     var p = video.play();
     if (p && p.catch) p.catch(function () { /* 자동재생 차단은 muted 라 사실상 없음 */ });
     if (empty) empty.classList.add('is-hidden');
-    setStatus('is-live', 'LIVE');
+    setStatus('is-wait', '연결 중');
+    setHint('영상 경로를 협상하고 있습니다…');
     startStats();
+  }
+
+  function markLive() {
+    if (mediaLive) return;
+    mediaLive = true;
+    setStatus('is-live', 'LIVE');
+    setHint(defaultHint());
+  }
+
+  /* ICE 상태를 지켜본다 — 실패하면 검은 화면으로 두지 않고 이유를 말해 준다 */
+  function watchIce(call, tries) {
+    var pc = call && call.peerConnection;
+    if (!pc) {
+      if ((tries || 0) > 20) return;
+      setTimeout(function () { watchIce(call, (tries || 0) + 1); }, 250);
+      return;
+    }
+    var onState = function () {
+      if (activeCall !== call) return;
+      var st = pc.iceConnectionState;
+      if (st === 'failed') {
+        showWaiting('연결 실패');
+        setHint('영상 경로를 못 찾았습니다. 폰을 <b>LTE/5G</b>로 바꾸거나 ' +
+                '노트북을 다른 네트워크에 붙인 뒤 폰에서 <b>↻ 재연결</b>을 눌러 주세요.');
+      } else if (st === 'disconnected') {
+        mediaLive = false;
+        setStatus('is-wait', '재연결 중');
+      }
+    };
+    pc.addEventListener('iceconnectionstatechange', onState);
+    onState();
   }
 
   function applyMirror() {
@@ -195,6 +248,8 @@ window.Live = (function () {
           if (!video || !video.videoWidth) {
             if (r.frameWidth) setMetric('#m-res', r.frameWidth + '×' + r.frameHeight);
           }
+          /* 프레임이 실제로 디코딩되기 시작해야 LIVE 다 */
+          if (r.framesDecoded > 0) markLive();
         }
         if (r.type === 'candidate-pair') {
           /* succeeded > nominated > 그 외 순으로 실제 쓰이는 경로를 고른다 */
@@ -283,8 +338,10 @@ window.Live = (function () {
       return;
     }
 
+    watchIce(call, 0);
+
     call.on('stream', function (stream) {
-      showLive(stream);
+      attachStream(stream);
       var tracks = stream.getVideoTracks ? stream.getVideoTracks() : [];
       for (var i = 0; i < tracks.length; i++) {
         tracks[i].onended = function () {
@@ -363,7 +420,7 @@ window.Live = (function () {
     }
 
     try {
-      peer = new Peer(PREFIX + code, { debug: 0 });
+      peer = new Peer(PREFIX + code, { debug: 0, config: ICE_CONFIG });
     } catch (e) {
       console.error('[live] Peer 생성 실패', e);
       setStatus('is-wait', '중계 불가');
